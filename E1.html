@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Lagrange Multipliers: From Boundary Intuition to Multiple Constraints</title>
+<script>
+  window.MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']]
+    },
+    svg: { fontCache: 'global' }
+  };
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-alt: #f1f5f9;
+    --primary: #1e3a8a;
+    --primary-light: #3b82f6;
+    --accent: #0d9488;
+    --accent-warm: #d97706;
+    --danger: #dc2626;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --border: #e2e8f0;
+    --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+  }
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0d9488 100%);
+    color: white;
+    padding: 3.5rem 1.5rem 3rem;
+    text-align: center;
+  }
+  header .badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.16);
+    padding: 0.35rem 0.9rem;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+  header h1 {
+    margin: 0 auto 0.8rem;
+    max-width: 850px;
+    font-size: clamp(1.8rem, 3.6vw, 2.75rem);
+    line-height: 1.2;
+  }
+  header p {
+    max-width: 720px;
+    margin: 0 auto;
+    color: #cbd5e1;
+    font-size: 1.08rem;
+  }
+  nav.toc {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(255,255,255,0.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 0.7rem 1rem;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  nav.toc a {
+    text-decoration: none;
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 0.88rem;
+    padding: 0.4rem 0.85rem;
+    border-radius: 8px;
+    transition: all 0.2s;
+  }
+  nav.toc a:hover {
+    background: var(--surface-alt);
+    color: var(--primary);
+  }
+  main {
+    max-width: 1060px;
+    margin: 2rem auto 4rem;
+    padding: 0 1.25rem;
+  }
+  section.act {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2.2rem;
+    margin-bottom: 2.2rem;
+    box-shadow: var(--shadow);
+  }
+  .act-label {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    background: #ccfbf1;
+    padding: 0.25rem 0.7rem;
+    border-radius: 6px;
+    margin-bottom: 0.5rem;
+  }
+  h2 {
+    margin-top: 0.2rem;
+    color: var(--primary);
+    font-size: 1.65rem;
+    border-bottom: 2px solid var(--surface-alt);
+    padding-bottom: 0.5rem;
+  }
+  h3 {
+    color: #1e293b;
+    margin-top: 1.6rem;
+    font-size: 1.22rem;
+  }
+  .callout {
+    background: #eff6ff;
+    border-left: 4px solid var(--primary-light);
+    padding: 1rem 1.25rem;
+    border-radius: 0 10px 10px 0;
+    margin: 1.25rem 0;
+  }
+  .callout.warn {
+    background: #fffbeb;
+    border-left-color: var(--accent-warm);
+  }
+  .callout.success {
+    background: #f0fdfa;
+    border-left-color: var(--accent);
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.4rem;
+    margin: 1.25rem 0;
+  }
+  .card {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+  }
+  .card h4 {
+    margin-top: 0;
+    color: var(--primary);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.25rem 0;
+    font-size: 0.95rem;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 0.75rem 0.9rem;
+    text-align: left;
+  }
+  th {
+    background: var(--primary);
+    color: white;
+  }
+  tr:nth-child(even) td {
+    background: #f8fafc;
+  }
+  /* Interactive Panels */
+  .lab-box {
+    background: #0f172a;
+    color: #f8fafc;
+    border-radius: 14px;
+    padding: 1.5rem;
+    margin: 1.6rem 0;
+  }
+  .lab-box h3 {
+    color: #38bdf8;
+    margin-top: 0;
+  }
+  .lab-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 1.4rem;
+    align-items: center;
+  }
+  @media (max-width: 820px) {
+    .lab-grid { grid-template-columns: 1fr; }
+  }
+  canvas {
+    width: 100%;
+    max-width: 480px;
+    height: auto;
+    background: #1e293b;
+    border-radius: 12px;
+    border: 1px solid #334155;
+    display: block;
+    margin: 0 auto;
+    cursor: grab;
+  }
+  canvas:active { cursor: grabbing; }
+  .controls {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    font-size: 0.92rem;
+  }
+  .control-row {
+    background: #1e293b;
+    padding: 0.8rem 1rem;
+    border-radius: 10px;
+    border: 1px solid #334155;
+  }
+  .control-row label {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 600;
+    margin-bottom: 0.4rem;
+    color: #e2e8f0;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: #38bdf8;
+  }
+  .btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  button.btn {
+    background: var(--primary-light);
+    color: white;
+    border: none;
+    padding: 0.55rem 0.95rem;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.86rem;
+    transition: background 0.2s;
+  }
+  button.btn:hover { background: #2563eb; }
+  button.btn.secondary { background: #334155; }
+  button.btn.secondary:hover { background: #475569; }
+  button.btn.active-toggle { background: #0d9488; }
+  .readout {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    background: #020617;
+    padding: 0.85rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    line-height: 1.55;
+    color: #a5f3fc;
+  }
+  /* SAQ & Accordion Styling */
+  .saq-card {
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 1.25rem;
+    margin: 1.2rem 0;
+    background: #fdfdfd;
+  }
+  .saq-header {
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 0.6rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .saq-options {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    margin: 0.8rem 0;
+  }
+  .saq-option {
+    padding: 0.6rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: white;
+    cursor: pointer;
+    text-align: left;
+    font-size: 0.93rem;
+    transition: all 0.15s;
+  }
+  .saq-option:hover { background: #f1f5f9; }
+  .saq-option.correct { background: #dcfce7; border-color: #16a34a; color: #14532d; font-weight: 600; }
+  .saq-option.wrong { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+  .sol-btn {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 0.5rem;
+  }
+  .sol-btn:hover { background: #0f766e; }
+  .sol-box {
+    display: none;
+    margin-top: 0.9rem;
+    padding: 1rem;
+    background: #f0fdfa;
+    border-left: 4px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+  }
+  /* Tabs for Examples */
+  .tab-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+  .tab-btn {
+    padding: 0.6rem 1.1rem;
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--text-muted);
+  }
+  .tab-btn.active {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  /* Flashcards */
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+  .flashcard {
+    perspective: 1000px;
+    height: 175px;
+    cursor: pointer;
+  }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.55s;
+    transform-style: preserve-3d;
+  }
+  .flashcard.flipped .flashcard-inner {
+    transform: rotateY(180deg);
+  }
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    border-radius: 12px;
+    padding: 1.1rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+  }
+  .fc-front {
+    background: linear-gradient(145deg, #ffffff, #eff6ff);
+    font-weight: 700;
+    color: var(--primary);
+  }
+  .fc-back {
+    background: #1e3a8a;
+    color: white;
+    transform: rotateY(180deg);
+    font-size: 0.9rem;
+  }
+  .svg-wrapper {
+    text-align: center;
+    margin: 1.5rem 0;
+  }
+  .svg-caption {
+    font-size: 0.86rem;
+    color: var(--text-muted);
+    margin-top: 0.4rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="badge">Multivariable Calculus • Interactive Masterclass</div>
+  <h1>Lagrange Multipliers: From Boundary Intuition to Multiple Constraints</h1>
+  <p>What if finding the highest peak on a mountain path wasn't about searching for flat ground, but finding where your path runs perfectly parallel to the contours of the terrain?</p>
+</header>
+
+<nav class="toc">
+  <a href="#act1">Act I: Boundary Motivation</a>
+  <a href="#act2">Act II: "Kissing" Curves &amp; $xy+1$</a>
+  <a href="#act3">Act III: Two Constraints in 3D</a>
+  <a href="#examples">Worked Examples Studio</a>
+  <a href="#saq-hub">SAQ Practice &amp; Flashcards</a>
+</nav>
+
+<main>
+
+<!-- ==================== ACT I ==================== -->
+<section class="act" id="act1">
+  <span class="act-label">Act I • The Motivation</span>
+  <h2>1. Why Setting $\nabla f = 0$ Fails on Boundaries</h2>
+
+  <p>In single-variable calculus, finding local peaks and valleys on an open domain is straightforward: set the derivative $f'(x) = 0$ and solve for $x$. In multivariable calculus, the unconstrained baseline feels identical—we set the gradient vector equal to zero ($\nabla f = \mathbf{0}$), meaning all partial derivatives vanish simultaneously ($\frac{\partial f}{\partial x} = 0$ and $\frac{\partial f}{\partial y} = 0$).</p>
+
+  <p>However, real-world optimization problems almost always enforce <strong>constraints</strong>—budget ceilings, physical dimensions, or energy conservation laws—that restrict $(x,y)$ to a specific boundary curve or region. Along a boundary, the highest or lowest point almost never occurs where the surface itself is flat!</p>
+
+  <div class="svg-wrapper">
+    <svg width="720" height="220" viewBox="0 0 720 220" style="max-width:100%; height:auto; background:#f8fafc; border-radius:12px; border:1px solid #e2e8f0;">
+      <!-- Left Panel: 1D Closed Interval [a,b] -->
+      <text x="175" y="24" text-anchor="middle" font-weight="bold" fill="#1e3a8a" font-size="14">1D Analogy: Closed Interval [a, b]</text>
+      <line x1="40" y1="180" x2="310" y2="180" stroke="#94a3b8" stroke-width="2"/>
+      <line x1="60" y1="35" x2="60" y2="190" stroke="#94a3b8" stroke-width="2"/>
+      <!-- Curve rising steeply to b -->
+      <path d="M 80 155 Q 150 165 210 110 T 285 48" fill="none" stroke="#3b82f6" stroke-width="3.5"/>
+      <!-- Dashed vertical boundaries -->
+      <line x1="80" y1="45" x2="80" y2="180" stroke="#dc2626" stroke-dasharray="5,4" stroke-width="2"/>
+      <line x1="285" y1="45" x2="285" y2="180" stroke="#dc2626" stroke-dasharray="5,4" stroke-width="2"/>
+      <text x="80" y="196" text-anchor="middle" fill="#dc2626" font-size="12" font-weight="bold">x = a</text>
+      <text x="285" y="196" text-anchor="middle" fill="#dc2626" font-size="12" font-weight="bold">x = b</text>
+      <!-- Endpoint Max -->
+      <circle cx="285" cy="48" r="6" fill="#0d9488"/>
+      <line x1="250" y1="72" x2="310" y2="30" stroke="#0d9488" stroke-width="2"/>
+      <text x="225" y="42" fill="#0f766e" font-size="12" font-weight="bold">Max at boundary (f'(b) ≠ 0)</text>
+
+      <!-- Divider -->
+      <line x1="360" y1="20" x2="360" y2="200" stroke="#cbd5e1" stroke-width="1.5"/>
+
+      <!-- Right Panel: 2D Boundary Curve -->
+      <text x="540" y="24" text-anchor="middle" font-weight="bold" fill="#1e3a8a" font-size="14">2D Domain: Restricted to Curve g(x,y) = 0</text>
+      <!-- Contours -->
+      <ellipse cx="610" cy="85" rx="85" ry="50" fill="none" stroke="#93c5fd" stroke-width="1.5"/>
+      <ellipse cx="610" cy="85" rx="55" ry="32" fill="none" stroke="#60a5fa" stroke-width="1.5"/>
+      <ellipse cx="610" cy="85" rx="25" ry="14" fill="none" stroke="#2563eb" stroke-width="1.5"/>
+      <circle cx="610" cy="85" r="4" fill="#1d4ed8"/>
+      <text x="610" y="74" text-anchor="middle" fill="#1d4ed8" font-size="11" font-weight="bold">Unconstrained Peak (∇f=0)</text>
+      <!-- Constraint Circle outside peak -->
+      <circle cx="485" cy="135" r="48" fill="rgba(220,38,38,0.06)" stroke="#dc2626" stroke-width="2.5"/>
+      <text x="485" y="198" text-anchor="middle" fill="#dc2626" font-size="12" font-weight="bold">Constraint g(x,y) = 0</text>
+      <!-- Constrained Max -->
+      <circle cx="527" cy="112" r="6" fill="#0d9488"/>
+      <text x="455" y="102" fill="#0f766e" font-size="11" font-weight="bold">Constrained Max (∇f ≠ 0)</text>
+    </svg>
+    <div class="svg-caption">Figure 1: Just as a 1D maximum on $[a,b]$ can occur at an endpoint where $f'(b) \neq 0$, a 2D constrained maximum occurs on $g(x,y)=0$ where $\nabla f \neq \mathbf{0}$.</div>
+  </div>
+
+  <h3>Two Strategies to Handle Boundary Constraints</h3>
+  <div class="grid-2">
+    <div class="card">
+      <h4>Strategy 1: Parametrization</h4>
+      <p>Express the boundary curve using a single parameter $t$ (e.g., $x = \cos t, y = \sin t$), turning $f(x,y)$ into a 1D function $h(t)$. While functional for circles, parameterizing implicit curves like $x^4 + y^4 = 1$ or multi-variable surfaces quickly becomes algebraically intractable.</p>
+    </div>
+    <div class="card">
+      <h4>Strategy 2: Lagrange Multipliers</h4>
+      <p>Bypass parametrization altogether! Instead of walking along the curve parameter-by-parameter, exploit the geometric fact that at a constrained extremum, the level contour of $f$ and the constraint curve $g$ share a tangent line, forcing $\nabla f = \lambda \nabla g$.</p>
+    </div>
+  </div>
+
+  <!-- SAQ 1 -->
+  <div class="saq-card">
+    <div class="saq-header">Self-Assessment Question (SAQ 1) — Conceptual Check</div>
+    <p>Suppose $f(x,y) = x + y$ is restricted to the unit circle $x^2 + y^2 - 1 = 0$. If a student tries to find the constrained maximum by solving $\nabla f = \mathbf{0}$, what happens?</p>
+    <div class="saq-options" id="saq1-opts">
+      <button class="saq-option" onclick="checkSAQ('saq1', 0, false)">A) They find the maximum at $(0,0)$.</button>
+      <button class="saq-option" onclick="checkSAQ('saq1', 1, true)">B) They get $\langle 1, 1 
+angle = \langle 0, 0 
+angle$ (no solution), because $f(x,y) = x+y$ is a tilted plane with no flat points anywhere.</button>
+      <button class="saq-option" onclick="checkSAQ('saq1', 2, false)">C) They find four critical points on the circle.</button>
+    </div>
+    <button class="sol-btn" onclick="toggleSol('sol1')">Show / Hide Step-by-Step Explanation</button>
+    <div class="sol-box" id="sol1">
+      <strong>Explanation:</strong> For $f(x,y) = x+y$, the partial derivatives are $f_x = 1$ and $f_y = 1$. Thus $\nabla f = \langle 1, 1 
+angle$, which is never $\langle 0, 0 
+angle$. Even though the tilted plane has no unconstrained peaks, restricting it to the compact unit circle guarantees both a global maximum at $\left(\frac{1}{\sqrt{2}}, \frac{1}{\sqrt{2}}
+ight)$ and a global minimum at $\left(-\frac{1}{\sqrt{2}}, -\frac{1}{\sqrt{2}}
+ight)$.
+    </div>
+  </div>
+</section>
+
+<!-- ==================== ACT II ==================== -->
+<section class="act" id="act2">
+  <span class="act-label">Act II • Geometric Intuition &amp; Concrete Walkthrough</span>
+  <h2>2. Level Curves, "Kissing" Boundaries, and $f(x,y) = xy + 1$</h2>
+
+  <p>To make this concrete, consider the saddle surface objective function:</p>
+  $$f(x,y) = xy + 1$$
+  <p>Around the origin $(0,0)$, $f(x,y)$ has an unconstrained saddle point—rising toward $+\infty$ in the first and third quadrants and plunging toward $-\infty$ in the second and fourth quadrants. Now restrict our domain strictly to the unit circle:</p>
+  $$g(x,y) = x^2 + y^2 - 1 = 0 \quad \implies \quad x^2 + y^2 = 1$$
+
+  <h3>Three Geometric Behaviors of Level Curves $f(x,y) = c$</h3>
+  <p>Setting $f(x,y) = c$ produces hyperbolic contour lines $xy + 1 = c \implies y = \frac{c-1}{x}$. As we vary the elevation $c$, three distinct behaviors occur relative to the unit circle:</p>
+  <ul>
+    <li><strong>Non-intersecting curves ($c &gt; 1.5$ or $c &lt; 0.5$):</strong> The hyperbolas lie completely outside the unit circle. Those output heights are unreachable under our constraint.</li>
+    <li><strong>Crossing / Secant curves ($0.5 &lt; c &lt; 1.5$):</strong> The hyperbolas slice directly through the circle. Walking along the circle across a secant intersection moves you into higher or lower elevations, so crossing points cannot be extrema.</li>
+    <li><strong>"Kissing" / Tangent curves ($c = 1.5$ and $c = 0.5$):</strong> At the exact threshold heights $c = 1.5$ and $c = 0.5$, the hyperbolas <em>just barely touch</em> (kiss) the unit circle without crossing it. At these kissing points, both curves share the <strong>exact same tangent line</strong>.</li>
+  </ul>
+
+  <!-- INTERACTIVE EXPLORER 1 -->
+  <div class="lab-box">
+    <h3>Interactive Lab 1: "Kissing" Hyperbolas &amp; Parallel Gradients Explorer</h3>
+    <p style="color:#cbd5e1; font-size:0.92rem; margin-top:-0.4rem;">Drag the white point around the unit circle OR adjust the contour level $c$ slider to watch how $\nabla f$ and $\nabla g$ align exclusively at the four kissing extrema!</p>
+    <div class="lab-grid">
+      <div>
+        <canvas id="canvas2d" width="460" height="460"></canvas>
+      </div>
+      <div class="controls">
+        <div class="control-row">
+          <label><span>Point Angle $\theta$ on Unit Circle:</span><span id="angleVal">45°</span></label>
+          <input type="range" id="angleSlider" min="0" max="360" value="45" step="1">
+        </div>
+        <div class="control-row">
+          <label><span>Hyperbola Contour Level $c$:</span><span id="cVal">1.50 (Kissing Max!)</span></label>
+          <input type="range" id="cSlider" min="0.20" max="1.80" value="1.50" step="0.01">
+        </div>
+        <div class="btn-group">
+          <button class="btn" onclick="jumpPreset(45, 1.5)">Max: (1/√2, 1/√2)</button>
+          <button class="btn" onclick="jumpPreset(135, 0.5)">Min: (-1/√2, 1/√2)</button>
+          <button class="btn secondary" onclick="jumpPreset(20, 1.32)">Secant Crossing</button>
+          <button class="btn secondary" onclick="jumpPreset(45, 1.75)">Non-Intersecting</button>
+        </div>
+        <div class="readout" id="readout2d"></div>
+      </div>
+    </div>
+  </div>
+
+  <h3>From Shared Tangent Lines to $\nabla f = \lambda \nabla g$</h3>
+  <p>Because the gradient of any function is always perpendicular (orthogonal) to its level curves:</p>
+  <ol>
+    <li>$\nabla g$ is perpendicular to the constraint curve $g(x,y) = 0$ (which is the zero-level curve of $g$).</li>
+    <li>$\nabla f$ is perpendicular to the objective level curve $f(x,y) = c$.</li>
+    <li>At a "kissing" extremum, both curves share the <strong>exact same tangent line</strong>, so their perpendicular vectors $\nabla f$ and $\nabla g$ must lie along the exact same line—making them <strong>parallel</strong>:</li>
+  </ol>
+  $$\nabla f = \lambda \nabla g$$
+
+  <h3>Complete Algebraic Walkthrough for $f(x,y) = xy + 1$ on $x^2 + y^2 - 1 = 0$</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Component / Equation</th>
+        <th>Objective Function ($f$)</th>
+        <th>Constraint Function ($g$)</th>
+        <th>Lagrange System Relation</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Formula</strong></td>
+        <td>$f(x,y) = xy + 1$</td>
+        <td>$g(x,y) = x^2 + y^2 - 1 = 0$</td>
+        <td>$x^2 + y^2 - 1 = 0$</td>
+      </tr>
+      <tr>
+        <td><strong>$x$-Partial Derivative</strong></td>
+        <td>$\frac{\partial f}{\partial x} = y$</td>
+        <td>$\frac{\partial g}{\partial x} = 2x$</td>
+        <td>$y = 2\lambda x \quad \text{(Eq. 1)}$</td>
+      </tr>
+      <tr>
+        <td><strong>$y$-Partial Derivative</strong></td>
+        <td>$\frac{\partial f}{\partial y} = x$</td>
+        <td>$\frac{\partial g}{\partial y} = 2y$</td>
+        <td>$x = 2\lambda y \quad \text{(Eq. 2)}$</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <strong>Step 1 — Solve Gradient Equations &amp; Check Edge Cases:</strong><br>
+    Substitute $x = 2\lambda y$ into Eq. (1): $y = 2\lambda(2\lambda y) = 4\lambda^2 y \implies y(1 - 4\lambda^2) = 0$.
+    <ul>
+      <li><strong>Case A ($y = 0$):</strong> Eq. (2) gives $x = 2\lambda(0) = 0$, yielding $(0,0)$. Testing $(0,0)$ in the constraint gives $0^2 + 0^2 - 1 = -1 \neq 0$. Because the saddle origin is not on the unit circle, $(0,0)$ is discarded!</li>
+      <li><strong>Case B ($y \neq 0$):</strong> Dividing by $y$ gives $1 - 4\lambda^2 = 0 \implies \lambda = \pm \frac{1}{2}$.</li>
+    </ul>
+    <strong>Step 2 — Find Coordinates $(x,y)$:</strong><br>
+    Plugging $\lambda = \pm \frac{1}{2}$ into $y = 2\lambda x$ gives $y = \pm x$. Substituting into $x^2 + y^2 = 1$ yields $2x^2 = 1 \implies x = \pm \frac{1}{\sqrt{2}}$, producing four candidate points:
+    $$\left(\frac{1}{\sqrt{2}}, \frac{1}{\sqrt{2}}
+ight), \quad \left(-\frac{1}{\sqrt{2}}, -\frac{1}{\sqrt{2}}
+ight), \quad \left(\frac{1}{\sqrt{2}}, -\frac{1}{\sqrt{2}}
+ight), \quad \left(-\frac{1}{\sqrt{2}}, \frac{1}{\sqrt{2}}
+ight)$$
+    <strong>Step 3 — Evaluate Candidate Points:</strong><br>
+    • <strong>Constrained Maxima ($c = 1.5$):</strong> $f\left(\frac{1}{\sqrt{2}}, \frac{1}{\sqrt{2}}
+ight) = \frac{1}{2} + 1 = 1.5$ and $f\left(-\frac{1}{\sqrt{2}}, -\frac{1}{\sqrt{2}}
+ight) = \frac{1}{2} + 1 = 1.5$.<br>
+    • <strong>Constrained Minima ($c = 0.5$):</strong> $f\left(\frac{1}{\sqrt{2}}, -\frac{1}{\sqrt{2}}
+ight) = -\frac{1}{2} + 1 = 0.5$ and $f\left(-\frac{1}{\sqrt{2}}, \frac{1}{\sqrt{2}}
+ight) = -\frac{1}{2} + 1 = 0.5$.
+  </div>
+</section>
+
+<!-- ==================== ACT III ==================== -->
+<section class="act" id="act3">
+  <span class="act-label">Act III • Extension to Multiple Constraints</span>
+  <h2>3. Two Constraints in 3D Space: $\nabla f = \lambda \nabla g + \mu \nabla h$</h2>
+
+  <p>What happens when we step up into three dimensions—optimizing $f(x,y,z)$—and impose <strong>two simultaneous constraints</strong>?</p>
+  $$g(x,y,z) = 0 \quad \text{and} \quad h(x,y,z) = 0$$
+
+  <h3>The Geometric Picture: Intersection Curve &amp; The Normal Plane</h3>
+  <p>In 3D space, a single constraint $g(x,y,z) = 0$ defines a <strong>2D surface</strong> (such as a sphere). Adding a second constraint $h(x,y,z) = 0$ introduces a second surface (such as a tilted plane). Valid points must satisfy <em>both</em> equations simultaneously, which restricts our domain to the <strong>1D curve of intersection</strong> where the two surfaces slice through one another.</p>
+
+  <div class="callout success">
+    <strong>Why $\nabla f$ Must Be a Linear Combination of $\nabla g$ and $\nabla h$:</strong>
+    <ol style="margin-bottom:0;">
+      <li>At any point along the intersection curve, the curve's tangent vector $\mathbf{T}$ lies on both surfaces simultaneously—so $\mathbf{T}$ is perpendicular to $\nabla g$ <strong>and</strong> perpendicular to $\nabla h$.</li>
+      <li>Assuming $\nabla g$ and $\nabla h$ are not parallel, they span a 2D <strong>Normal Plane</strong> perpendicular to the curve $\mathbf{T}$.</li>
+      <li>At a constrained maximum or minimum along the curve, the level surface of $f$ must be tangent to the curve, meaning $\nabla f$ is <em>also</em> perpendicular to $\mathbf{T}$.</li>
+      <li>Every vector perpendicular to $\mathbf{T}$ in 3D must lie inside that exact Normal Plane! Therefore, $\nabla f$ can be written as a linear combination of $\nabla g$ and $\nabla h$:</li>
+    </ol>
+    $$\nabla f = \lambda \nabla g + \mu \nabla h$$
+  </div>
+
+  <!-- INTERACTIVE EXPLORER 2 (3D Projection) -->
+  <div class="lab-box">
+    <h3>Interactive Lab 2: 3D Sphere-Plane Intersection &amp; Normal Plane Explorer</h3>
+    <p style="color:#cbd5e1; font-size:0.92rem; margin-top:-0.4rem;">Visualize maximizing $f(x,y,z) = x + 2y + 3z$ along the circle formed by intersecting the sphere $x^2+y^2+z^2=14$ with the plane $x+y+z=0$. Drag the canvas to orbit in 3D or move the slider along the intersection loop!</p>
+    <div class="lab-grid">
+      <div>
+        <canvas id="canvas3d" width="460" height="460"></canvas>
+      </div>
+      <div class="controls">
+        <div class="control-row">
+          <label><span>Position along Intersection Loop ($t$):</span><span id="t3dVal">0° (Max Point!)</span></label>
+          <input type="range" id="t3dSlider" min="0" max="360" value="0" step="1">
+        </div>
+        <div class="control-row">
+          <label><span>3D Camera Orbit Azimuth:</span><span id="azVal">35°</span></label>
+          <input type="range" id="azSlider" min="0" max="360" value="35" step="1">
+        </div>
+        <div class="btn-group">
+          <button class="btn active-toggle" id="togPlane" onclick="toggle3D('plane')">Toggle Normal Plane</button>
+          <button class="btn active-toggle" id="togGrads" onclick="toggle3D('grads')">Toggle ∇g &amp; ∇h</button>
+          <button class="btn" onclick="set3DPreset(0)">Jump to Max (t=0°)</button>
+          <button class="btn" onclick="set3DPreset(180)">Jump to Min (t=180°)</button>
+        </div>
+        <div class="readout" id="readout3d"></div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Worked 5-Equation Walkthrough (Two Constraints)</h3>
+  <p><strong>Problem:</strong> Find the maximum and minimum values of $f(x,y,z) = x + 2y + 3z$ subject to the sphere $g(x,y,z) = x^2 + y^2 + z^2 - 14 = 0$ and the plane $h(x,y,z) = x + y + z = 0$.</p>
+  <div class="card">
+    <p><strong>1. Set up the 5-equation system</strong> ($\nabla f = \lambda \nabla g + \mu \nabla h$ plus both constraints):</p>
+    $$\begin{aligned}
+    1 &= 2\lambda x + \mu \quad \text{(1)} \\
+    2 &= 2\lambda y + \mu \quad \text{(2)} \\
+    3 &= 2\lambda z + \mu \quad \text{(3)} \\
+    x^2 + y^2 + z^2 &= 14 \quad \text{(4)} \\
+    x + y + z &= 0 \quad \text{(5)}
+    \end{aligned}$$
+    <p><strong>2. Eliminate $\mu$ using the plane equation:</strong> Add equations (1), (2), and (3) together:</p>
+    $$1 + 2 + 3 = 2\lambda(x + y + z) + 3\mu \implies 6 = 2\lambda(0) + 3\mu \implies \mu = 2$$
+    <p><strong>3. Express $x, y, z$ in terms of $\lambda$:</strong> Substitute $\mu = 2$ back into (1), (2), and (3):</p>
+    $$2\lambda x = -1 \implies x = -\frac{1}{2\lambda}, \qquad 2\lambda y = 0 \implies y = 0, \qquad 2\lambda z = 1 \implies z = \frac{1}{2\lambda}$$
+    <p><strong>4. Solve for $\lambda$ via the sphere constraint (4):</strong></p>
+    $$\left(-\frac{1}{2\lambda}
+ight)^2 + 0^2 + \left(\frac{1}{2\lambda}
+ight)^2 = 14 \implies \frac{2}{4\lambda^2} = 14 \implies \lambda^2 = \frac{1}{28} \implies \frac{1}{2\lambda} = \pm \sqrt{7}$$
+    <p><strong>5. Evaluate the two candidate points:</strong></p>
+    <ul>
+      <li>At $\left(-\sqrt{7}, 0, \sqrt{7}
+ight)$: $f(-\sqrt{7}, 0, \sqrt{7}) = -\sqrt{7} + 0 + 3\sqrt{7} = \mathbf{2\sqrt{7}}$ (<strong>Constrained Maximum</strong>).</li>
+      <li>At $\left(\sqrt{7}, 0, -\sqrt{7}
+ight)$: $f(\sqrt{7}, 0, -\sqrt{7}) = \sqrt{7} + 0 - 3\sqrt{7} = \mathbf{-2\sqrt{7}}$ (<strong>Constrained Minimum</strong>).</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ==================== WORKED EXAMPLES STUDIO ==================== -->
+<section class="act" id="examples">
+  <span class="act-label">Applied Mastery • Worked Examples Studio</span>
+  <h2>4. Additional Exploratory Examples Across Domains</h2>
+  <p>Select any problem tab below to inspect how Lagrange multipliers adapt to economics, distance geometry, and 3D manufacturing design.</p>
+
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="openTab(event, 'ex1')">Example A: Cobb-Douglas Economics</button>
+    <button class="tab-btn" onclick="openTab(event, 'ex2')">Example B: Shortest Distance to a Line</button>
+    <button class="tab-btn" onclick="openTab(event, 'ex3')">Example C: Maximum Volume Box (3D)</button>
+  </div>
+
+  <div id="ex1" class="tab-panel active card">
+    <h4>Economics: Maximizing Consumer Utility Under a Budget Constraint</h4>
+    <p><strong>Problem:</strong> A consumer's utility from purchasing $x$ units of food and $y$ units of clothing is $U(x,y) = x^{1/2} y^{1/2}$. Each unit of food costs $\$2$, each unit of clothing costs $\$8$, and the total budget is $\$160$. Find the optimal bundle $(x,y)$.</p>
+    <button class="sol-btn" onclick="toggleSol('ex1-sol')">Show / Hide Full Solution</button>
+    <div class="sol-box" id="ex1-sol">
+      <p><strong>Constraint:</strong> $g(x,y) = 2x + 8y - 160 = 0$.</p>
+      <p><strong>Gradient Equations ($\nabla U = \lambda \nabla g$):</strong></p>
+      $$\frac{1}{2} x^{-1/2} y^{1/2} = 2\lambda \quad \text{and} \quad \frac{1}{2} x^{1/2} y^{-1/2} = 8\lambda$$
+      <p>Divide the first equation by the second to eliminate $\lambda$:</p>
+      $$\frac{y}{x} = \frac{2}{8} = \frac{1}{4} \implies x = 4y$$
+      <p>Substitute $x = 4y$ into the budget constraint $2(4y) + 8y = 160 \implies 16y = 160 \implies y = 10$, which gives $x = 40$.</p>
+      <p><strong>Result:</strong> Buying <strong>$40$ units of food</strong> and <strong>$10$ units of clothing</strong> maximizes utility at $U(40,10) = \sqrt{400} = 20$. Notice that $\lambda = \frac{1}{8}$ represents the <em>marginal utility per dollar</em>!</p>
+    </div>
+  </div>
+
+  <div id="ex2" class="tab-panel card">
+    <h4>Geometry: Point on a Line Closest to the Origin</h4>
+    <p><strong>Problem:</strong> Find the point on the line $2x + 3y = 13$ that is closest to the origin $(0,0)$.</p>
+    <button class="sol-btn" onclick="toggleSol('ex2-sol')">Show / Hide Full Solution</button>
+    <div class="sol-box" id="ex2-sol">
+      <p><strong>Trick:</strong> Minimizing distance $\sqrt{x^2 + y^2}$ is equivalent to minimizing <em>squared distance</em> $f(x,y) = x^2 + y^2$, avoiding square roots in derivatives!</p>
+      <p><strong>System:</strong> $\nabla f = \lambda \nabla g \implies \langle 2x, 2y 
+angle = \lambda \langle 2, 3 
+angle$, so $x = \lambda$ and $y = \frac{3}{2}\lambda$.</p>
+      <p>Substitute into $2x + 3y = 13$: $2\lambda + 3\left(\frac{3}{2}\lambda
+ight) = 13 \implies \frac{13}{2}\lambda = 13 \implies \lambda = 2$.</p>
+      <p><strong>Result:</strong> The closest point is <strong>$(2, 3)$</strong>, at distance $\sqrt{2^2 + 3^2} = \sqrt{13}$. Geometrically, the vector $\langle 2, 3 
+angle$ from the origin to the point is perpendicular to the line!</p>
+    </div>
+  </div>
+
+  <div id="ex3" class="tab-panel card">
+    <h4>Engineering Design: Largest Rectangular Box Inscribed in an Ellipsoid</h4>
+    <p><strong>Problem:</strong> Find the maximum volume of a rectangular box in the first octant ($x,y,z &gt; 0$) with three faces in the coordinate planes and one vertex on the ellipsoid $\frac{x^2}{a^2} + \frac{y^2}{b^2} + \frac{z^2}{c^2} = 1$.</p>
+    <button class="sol-btn" onclick="toggleSol('ex3-sol')">Show / Hide Full Solution</button>
+    <div class="sol-box" id="ex3-sol">
+      <p><strong>Objective:</strong> $V(x,y,z) = xyz$. <strong>Constraint:</strong> $g(x,y,z) = \frac{x^2}{a^2} + \frac{y^2}{b^2} + \frac{z^2}{c^2} - 1 = 0$.</p>
+      <p><strong>Gradient Equations:</strong></p>
+      $$yz = \lambda \frac{2x}{a^2}, \qquad xz = \lambda \frac{2y}{b^2}, \qquad xy = \lambda \frac{2z}{c^2}$$
+      <p>Multiply the three equations by $x, y, z$ respectively so the left-hand sides all equal $xyz$:</p>
+      $$xyz = 2\lambda \frac{x^2}{a^2} = 2\lambda \frac{y^2}{b^2} = 2\lambda \frac{z^2}{c^2} \implies \frac{x^2}{a^2} = \frac{y^2}{b^2} = \frac{z^2}{c^2}$$
+      <p>Since their sum is $1$, each term equals $\frac{1}{3}$, giving $x = \frac{a}{\sqrt{3}}, y = \frac{b}{\sqrt{3}}, z = \frac{c}{\sqrt{3}}$ and maximum volume $V_{\max} = \frac{abc}{3\sqrt{3}}$.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SAQ PRACTICE & FLASHCARDS ==================== -->
+<section class="act" id="saq-hub">
+  <span class="act-label">Check Your Mastery • SAQs &amp; Flashcards</span>
+  <h2>5. Self-Assessment Questions (SAQs) &amp; Concept Deck</h2>
+
+  <!-- SAQ 2 -->
+  <div class="saq-card">
+    <div class="saq-header">SAQ 2 — Interpreting the Multiplier $\lambda$</div>
+    <p>In the Lagrange equation $\nabla f(x_0, y_0) = \lambda \nabla g(x_0, y_0)$, what does a <strong>negative</strong> value of $\lambda$ ($\lambda &lt; 0$) tell you geometrically at the point $(x_0, y_0)$?</p>
+    <div class="saq-options" id="saq2-opts">
+      <button class="saq-option" onclick="checkSAQ('saq2', 0, false)">A) The point $(x_0, y_0)$ must be a constrained minimum.</button>
+      <button class="saq-option" onclick="checkSAQ('saq2', 1, true)">B) The gradient $\nabla f$ and the constraint gradient $\nabla g$ point in exact opposite directions ($180^\circ$ apart).</button>
+      <button class="saq-option" onclick="checkSAQ('saq2', 2, false)">C) The point violates the constraint $g(x,y) = 0$.</button>
+    </div>
+    <button class="sol-btn" onclick="toggleSol('sol2')">Show / Hide Solution</button>
+    <div class="sol-box" id="sol2">
+      <strong>Solution:</strong> Because $\nabla f = \lambda \nabla g$, a negative scalar $\lambda$ reverses the direction of $\nabla g$ while keeping it along the same line. Notice in our Act II example ($f(x,y) = xy+1$ on $x^2+y^2=1$): at the minima $\left(\frac{1}{\sqrt{2}}, -\frac{1}{\sqrt{2}}
+ight)$, $\lambda = -\frac{1}{2}$ because $\nabla f$ points inward toward the origin while $\nabla g = \langle 2x, 2y 
+angle$ points outward!
+    </div>
+  </div>
+
+  <!-- SAQ 3 -->
+  <div class="saq-card">
+    <div class="saq-header">SAQ 3 — Counting Equations with Two Constraints</div>
+    <p>Suppose you want to maximize a function of four variables $f(w, x, y, z)$ subject to <strong>two</strong> independent constraints $g(w,x,y,z) = 0$ and $h(w,x,y,z) = 0$. How many scalar equations and unknowns are in the resulting Lagrange system?</p>
+    <div class="saq-options" id="saq3-opts">
+      <button class="saq-option" onclick="checkSAQ('saq3', 0, false)">A) 4 equations and 4 unknowns</button>
+      <button class="saq-option" onclick="checkSAQ('saq3', 1, false)">B) 5 equations and 5 unknowns</button>
+      <button class="saq-option" onclick="checkSAQ('saq3', 2, true)">C) 6 equations and 6 unknowns ($w, x, y, z, \lambda, \mu$)</button>
+    </div>
+    <button class="sol-btn" onclick="toggleSol('sol3')">Show / Hide Solution</button>
+    <div class="sol-box" id="sol3">
+      <strong>Solution:</strong> You have 4 partial derivative equations from $\nabla f = \lambda \nabla g + \mu \nabla h$ (one for each of $w, x, y, z$) plus the 2 constraint equations $g = 0$ and $h = 0$, giving <strong>6 equations in 6 unknowns</strong> ($w, x, y, z, \lambda, \mu$).
+    </div>
+  </div>
+
+  <!-- SAQ 4 -->
+  <div class="saq-card">
+    <div class="saq-header">SAQ 4 — Quick Calculation Drill</div>
+    <p>Find the maximum value of $f(x,y) = 3x + 4y$ on the circle $x^2 + y^2 = 25$.</p>
+    <div class="saq-options" id="saq4-opts">
+      <button class="saq-option" onclick="checkSAQ('saq4', 0, false)">A) $12$</button>
+      <button class="saq-option" onclick="checkSAQ('saq4', 1, true)">B) $25$ (at $(3, 4)$)</button>
+      <button class="saq-option" onclick="checkSAQ('saq4', 2, false)">C) $35$ (at $(5, 5)$)</button>
+    </div>
+    <button class="sol-btn" onclick="toggleSol('sol4')">Show / Hide Solution</button>
+    <div class="sol-box" id="sol4">
+      <strong>Solution:</strong> $\nabla f = \langle 3, 4 
+angle$ and $\nabla g = \langle 2x, 2y 
+angle$. Setting $\langle 3, 4 
+angle = \lambda \langle 2x, 2y 
+angle$ gives $x = \frac{3}{2\lambda}$ and $y = \frac{4}{2\lambda}$. Substituting into $x^2 + y^2 = 25$ gives $\frac{9 + 16}{4\lambda^2} = 25 \implies 4\lambda^2 = 1 \implies \lambda = \pm \frac{1}{2}$. For $\lambda = +\frac{1}{2}$, $(x,y) = (3, 4)$ and $f(3,4) = 3(3) + 4(4) = \mathbf{25}$.
+    </div>
+  </div>
+
+  <h3>Interactive Flashcard Review (Click any card to flip)</h3>
+  <div class="flashcard-grid">
+    <div class="flashcard" onclick="this.classList.toggle('flipped')">
+      <div class="flashcard-inner">
+        <div class="fc-front">Why does $\nabla f = \mathbf{0}$ miss boundary extrema?</div>
+        <div class="fc-back">Along a boundary curve, a surface can reach its highest restricted point while still sloping steeply across the boundary ($\nabla f \neq \mathbf{0}$).</div>
+      </div>
+    </div>
+    <div class="flashcard" onclick="this.classList.toggle('flipped')">
+      <div class="flashcard-inner">
+        <div class="fc-front">What happens geometrically at a "kissing" level curve?</div>
+        <div class="fc-back">The level curve $f(x,y)=c$ touches the constraint $g(x,y)=0$ tangentially without crossing it, so both curves share the exact same tangent line.</div>
+      </div>
+    </div>
+    <div class="flashcard" onclick="this.classList.toggle('flipped')">
+      <div class="flashcard-inner">
+        <div class="fc-front">Two-Constraint Lagrange Condition</div>
+        <div class="fc-back">$\nabla f = \lambda \nabla g + \mu \nabla h$ along with $g=0$ and $h=0$. Geometrically, $\nabla f$ lies in the normal plane spanned by $\nabla g$ and $\nabla h$.</div>
+      </div>
+    </div>
+    <div class="flashcard" onclick="this.classList.toggle('flipped')">
+      <div class="flashcard-inner">
+        <div class="fc-front">Why check degenerate cases like $y=0$?</div>
+        <div class="fc-back">Factoring $y(1 - 4\lambda^2) = 0$ yields $y=0$ as an algebraic branch, which must be tested in $g(x,y)=0$ (where $(0,0)$ fails $x^2+y^2=1$).</div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- ==================== EXTENDED SAQ PRACTICE (1 – 5) ==================== -->
+<section class="act" id="extended-saqs">
+  <span class="act-label">Deep-Dive Practice • Extended SAQs</span>
+  <h2>6. Extended Self-Assessment Questions (1–5)</h2>
+  <p>Work through these five Lagrange multiplier problems step by step, then click the button beneath each card to reveal the detailed, elementary solution.</p>
+
+  <!-- QUESTION 1: Quadric Surface Semi-Axes -->
+  <div class="saq-card">
+    <div class="saq-header">SAQ 1 — Lengths of the Semi-Axes of a Quadric Surface</div>
+    <p>A quadric surface with center at the origin has the equation
+    $$Ax^2 + By^2 + Cz^2 + 2Dyz + 2Ezx + 2Fxy = 1.$$
+    Find the lengths of its semi-axes.</p>
+    <button class="sol-btn" onclick="toggleSol('sol-ext-1')">Show / Hide Detailed Solution &amp; Discussion</button>
+    <div class="sol-box" id="sol-ext-1">
+
+      <h4>Part A: Why does this become an optimization problem?</h4>
+      <p>Consider a simple ellipse centered at the origin, such as $\frac{x^2}{a^2} + \frac{y^2}{b^2} = 1$, or an ellipsoid in 3D, $\frac{x^2}{a^2} + \frac{y^2}{b^2} + \frac{z^2}{c^2} = 1$. If you stand at the origin and measure the distance $r = \|\mathbf{x}\| = \sqrt{x^2 + y^2 + z^2}$ to every point on the surface:</p>
+      <ul>
+        <li>The <strong>longest</strong> distance from the origin is the length of the <strong>major semi-axis</strong>.</li>
+        <li>The <strong>shortest</strong> distance from the origin is the length of the <strong>minor semi-axis</strong>.</li>
+        <li>In 3D, the third principal direction (perpendicular to both) gives a stationary distance—the <strong>intermediate semi-axis</strong> (a saddle point on the surface).</li>
+      </ul>
+      <p>When cross-terms like $2Dyz, 2Ezx, 2Fxy$ are present, the surface is simply <strong>rotated</strong> relative to the coordinate axes, so you can no longer just read $a, b, c$ off the equation. However, rotating a surface does not change its distances from the origin! Therefore, finding the semi-axes is equivalent to finding the <strong>extreme (stationary) values of the squared distance</strong>:</p>
+      $$f(\mathbf{x}) = \|\mathbf{x}\|^2 = x_1^2 + x_2^2 + x_3^2$$
+      <p>subject to the constraint that the point $\mathbf{x} = (x_1, x_2, x_3)$ lies on the surface $q(\mathbf{x}) = 1$. (We maximize/minimize <em>squared</em> distance $\|\mathbf{x}\|^2$ instead of $\|\mathbf{x}\|$ to avoid messy square roots in the derivatives.)</p>
+
+      <h4>Part B: Is it positive definite just because $\mathbf{x}^T A \mathbf{x} = 1 &gt; 0$?</h4>
+      <div class="callout warn" style="margin:0.8rem 0;">
+        <strong>Important Distinction!</strong> No — the equation $\mathbf{x}^T A \mathbf{x} = 1 &gt; 0$ by itself does <em>not</em> automatically force the matrix $A$ to be positive definite!
+        <ul>
+          <li><strong>What positive definite actually means:</strong> A symmetric matrix $A$ is <em>positive definite</em> if $q(\mathbf{x}) = \mathbf{x}^T A \mathbf{x} &gt; 0$ for <strong>ALL</strong> nonzero vectors $\mathbf{x} \in \mathbb{R}^3$.</li>
+          <li><strong>What happens if it is NOT positive definite?</strong> Consider $x^2 + y^2 - z^2 = 1$. This satisfies $q(\mathbf{x}) = 1 &gt; 0$ on the surface, yet $A = \operatorname{diag}(1, 1, -1)$ is <em>indefinite</em> (it has a negative eigenvalue). Geometrically, this is a <strong>hyperboloid of one sheet</strong>—it extends to infinity! Along its unbounded directions, $f(\mathbf{x}) = \|\mathbf{x}\|^2$ has no maximum.</li>
+          <li><strong>When does it represent an ellipsoid (all semi-axes real and finite)?</strong> It represents an <strong>ellipsoid</strong> if and only if $q(\mathbf{x}) = \mathbf{x}^T A \mathbf{x}$ is <strong>positive definite</strong> (equivalently, all three eigenvalues of $A$ are strictly positive: $t_1, t_2, t_3 &gt; 0$). If you rotate coordinates to align with the eigenvectors, the equation becomes $t_1 u_1^2 + t_2 u_2^2 + t_3 u_3^2 = 1$, which is the standard equation of an ellipsoid with semi-axes $\frac{1}{\sqrt{t_1}}, \frac{1}{\sqrt{t_2}}, \frac{1}{\sqrt{t_3}}$.</li>
+        </ul>
+      </div>
+
+      <h4>Part C: Step-by-Step Lagrange Multiplier Derivation</h4>
+      <p><strong>Step 1: Write the equation in symmetric matrix form.</strong><br>
+      Rename $(x, y, z)$ as $(x_1, x_2, x_3)$ and define the symmetric matrix $A = [a_{ij}]$ with $a_{ij} = a_{ji}$:</p>
+      $$A = \begin{bmatrix} A & F & E \\ F & B & D \\ E & D & C \end{bmatrix}, \qquad q(\mathbf{x}) = \mathbf{x}^T A \mathbf{x} = \sum_{j=1}^3 \sum_{i=1}^3 a_{ij} x_i x_j = 1$$
+      <p>Notice why we split $2Fxy$ into $a_{12} = F$ and $a_{21} = F$: in the double sum, $a_{12}x_1 x_2 + a_{21}x_2 x_1 = 2Fx_1 x_2$. Making $A$ symmetric is always possible and guarantees real eigenvalues.</p>
+
+      <p><strong>Step 2: Apply Lagrange's method.</strong><br>
+      We want the extreme values of $f(\mathbf{x}) = x_1^2 + x_2^2 + x_3^2$ subject to $g(\mathbf{x}) = q(\mathbf{x}) - 1 = 0$. Introduce a multiplier $\lambda$ and set:</p>
+      $$\nabla f(\mathbf{x}) + \lambda \nabla q(\mathbf{x}) = \mathbf{0} \qquad (\text{since } \nabla g = \nabla q)$$
+      <p>Computing the partial derivatives for each $i = 1, 2, 3$ gives $\frac{\partial f}{\partial x_i} = 2x_i$ and $\frac{\partial q}{\partial x_i} = 2\sum_{j=1}^3 a_{ij} x_j$.</p>
+
+      <p><strong>Step 3: Use Euler's Theorem (or take the dot product with $\mathbf{x}$) to relate $\lambda$ and $f(\mathbf{x})$.</strong><br>
+      Both $f$ and $q$ are homogeneous functions of degree $2$. Taking the dot product of the Lagrange equation with $\mathbf{x}$ yields:</p>
+      $$\mathbf{x} \cdot \nabla f(\mathbf{x}) + \lambda \mathbf{x} \cdot \nabla q(\mathbf{x}) = 2f(\mathbf{x}) + 2\lambda q(\mathbf{x}) = 0$$
+      <p>Since $q(\mathbf{x}) = 1$ on the surface, we get:</p>
+      $$2f(\mathbf{x}) + 2\lambda(1) = 0 \implies \lambda = -f(\mathbf{x})$$
+
+      <p><strong>Step 4: Rewrite as an eigenvalue problem.</strong><br>
+      Since $\mathbf{x} = \mathbf{0}$ is not on the surface ($q(\mathbf{0}) = 0 \neq 1$), we have $f(\mathbf{x}) = \|\mathbf{x}\|^2 &gt; 0$. Define $t = \frac{1}{f(\mathbf{x})} = -\frac{1}{\lambda}$. Substituting $\lambda = -1/t$ into $\nabla f(\mathbf{x}) + \lambda \nabla q(\mathbf{x}) = \mathbf{0}$ and multiplying by $t$ gives:</p>
+      $$t\nabla f(\mathbf{x}) - \nabla q(\mathbf{x}) = \mathbf{0}$$
+      <p>Writing out the three components and dividing by $2$ yields the homogeneous linear system:</p>
+      $$\begin{aligned}
+      (a_{11} - t)x_1 + a_{12}x_2 + a_{13}x_3 &= 0 \\
+      a_{21}x_1 + (a_{22} - t)x_2 + a_{23}x_3 &= 0 \\
+      a_{31}x_1 + a_{32}x_2 + (a_{33} - t)x_3 &= 0
+      \end{aligned}$$
+      <p>In matrix form, this is simply $(A - tI)\mathbf{x} = \mathbf{0}$! For a nonzero solution $\mathbf{x} \neq \mathbf{0}$ to exist, the determinant must vanish:</p>
+      $$\det(A - tI) = \begin{vmatrix} a_{11} - t & a_{12} & a_{13} \\ a_{21} & a_{22} - t & a_{23} \\ a_{31} & a_{32} & a_{33} - t \end{vmatrix} = 0$$
+
+      <p><strong>Step 5: Recover the semi-axis lengths.</strong><br>
+      The determinant equation is a cubic polynomial in $t$ whose roots $t_1, t_2, t_3$ are the <strong>eigenvalues</strong> of the symmetric matrix $A$ (so they are always real). Since $t = \frac{1}{f(\mathbf{x})} = \frac{1}{\|\mathbf{x}\|^2}$:</p>
+      <ul>
+        <li>For each <strong>positive</strong> root $t_i &gt; 0$, the corresponding squared distance is $f(\mathbf{x}) = \frac{1}{t_i}$, giving a real semi-axis length of $\mathbf{\frac{1}{\sqrt{t_i}}}$.</li>
+        <li>If all three roots $t_1, t_2, t_3 &gt; 0$, the surface is an <strong>ellipsoid</strong> with semi-axes $\frac{1}{\sqrt{t_1}}, \frac{1}{\sqrt{t_2}}, \frac{1}{\sqrt{t_3}}$.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- QUESTION 2 -->
+  <div class="saq-card">
+    <div class="saq-header">SAQ 2 — Power Sum Under a Linear Constraint</div>
+    <p>If $f(\mathbf{x}) = x_1^k + \cdots + x_n^k$, $\mathbf{x} = (x_1, \dots, x_n)$, show that a local extreme of $f$, subject to the condition $x_1 + \cdots + x_n = a$, is $a^k n^{1-k}$.</p>
+    <button class="sol-btn" onclick="toggleSol('sol-ext-2')">Show / Hide Step-by-Step Solution</button>
+    <div class="sol-box" id="sol-ext-2">
+      <p><strong>Step 1: Set up the Lagrange multiplier function.</strong><br>
+      Define $g(x_1, \dots, x_n) = x_1 + x_2 + \cdots + x_n - a = 0$ and introduce a multiplier $\lambda$:</p>
+      $$L(x_1, \dots, x_n, \lambda) = (x_1^k + \cdots + x_n^k) - \lambda(x_1 + \cdots + x_n - a)$$
+
+      <p><strong>Step 2: Take partial derivatives and set them to zero.</strong><br>
+      For every $i = 1, 2, \dots, n$:</p>
+      $$\frac{\partial L}{\partial x_i} = k x_i^{k-1} - \lambda = 0 \implies x_i^{k-1} = \frac{\lambda}{k}$$
+
+      <p><strong>Step 3: Find a critical point.</strong><br>
+      This condition is satisfied when all variables are equal: $x_1 = x_2 = \cdots = x_n = x$.</p>
+
+      <p><strong>Step 4: Apply the constraint to solve for $x$.</strong></p>
+      $$\underbrace{x + x + \cdots + x}_{n \text{ times}} = a \implies nx = a \implies x = \frac{a}{n}$$
+
+      <p><strong>Step 5: Evaluate $f$ at this point.</strong></p>
+      $$f\!\left(\frac{a}{n}, \dots, \frac{a}{n}\right) = n\left(\frac{a}{n}\right)^k = n \cdot \frac{a^k}{n^k} = \mathbf{a^k n^{1-k}}$$
+    </div>
+  </div>
+
+  <!-- QUESTION 3 -->
+  <div class="saq-card">
+    <div class="saq-header">SAQ 3 — Four Variables with Two Constraints</div>
+    <p>Show that all points $(x_1, x_2, x_3, x_4)$ where $x_1^2 + x_2^2$ has a local extremum subject to the two side conditions
+    $$x_1^2 + x_3^2 + x_4^2 = 4, \qquad x_2^2 + 2x_3^2 + 3x_4^2 = 9,$$
+    are found among
+    $$(0, 0, \pm\sqrt{3}, \pm 1), \quad (0, \pm 1, \pm 2, 0), \quad (\pm 1, 0, 0, \pm\sqrt{3}), \quad (\pm 2, \pm 3, 0, 0).$$
+    Which of these yield a local maximum and which yield a local minimum? Give reasons for your conclusions.</p>
+    <button class="sol-btn" onclick="toggleSol('sol-ext-3')">Show / Hide Step-by-Step Solution</button>
+    <div class="sol-box" id="sol-ext-3">
+      <p><strong>Step 1: Set up $\nabla f = \lambda \nabla g_1 + \mu \nabla g_2$.</strong><br>
+      With $f = x_1^2 + x_2^2$, $g_1 = x_1^2 + x_3^2 + x_4^2 - 4$, and $g_2 = x_2^2 + 2x_3^2 + 3x_4^2 - 9$:</p>
+      <ol>
+        <li>$2x_1 = 2\lambda x_1 \implies x_1(1 - \lambda) = 0$</li>
+        <li>$2x_2 = 2\mu x_2 \implies x_2(1 - \mu) = 0$</li>
+        <li>$0 = 2\lambda x_3 + 4\mu x_3 \implies x_3(\lambda + 2\mu) = 0$</li>
+        <li>$0 = 2\lambda x_4 + 6\mu x_4 \implies x_4(\lambda + 3\mu) = 0$</li>
+      </ol>
+
+      <p><strong>Step 2: Analyze the four cases.</strong></p>
+      <ul>
+        <li><strong>Case 1 ($x_1 \neq 0, x_2 \neq 0$):</strong> From (1) &amp; (2), $\lambda = 1, \mu = 1$. Then (3) gives $3x_3 = 0 \implies x_3 = 0$, and (4) gives $4x_4 = 0 \implies x_4 = 0$. The constraints yield $x_1 = \pm 2, x_2 = \pm 3$. <strong>Points: $(\pm 2, \pm 3, 0, 0)$.</strong></li>
+        <li><strong>Case 2 ($x_1 \neq 0, x_2 = 0$):</strong> Here $\lambda = 1$. We cannot have both $x_3 \neq 0$ and $x_4 \neq 0$ (since $1 + 2\mu = 0$ and $1 + 3\mu = 0$ contradict). If $x_4 = 0$, then $2x_3^2 = 9 \implies x_1^2 = 4 - 4.5 = -0.5$ (impossible). If $x_3 = 0$, then $3x_4^2 = 9 \implies x_4 = \pm\sqrt{3}$ and $x_1^2 = 4 - 3 = 1 \implies x_1 = \pm 1$. <strong>Points: $(\pm 1, 0, 0, \pm\sqrt{3})$.</strong></li>
+        <li><strong>Case 3 ($x_1 = 0, x_2 \neq 0$):</strong> Here $\mu = 1$. Again, $x_3$ and $x_4$ cannot both be nonzero ($\lambda = -2$ vs. $\lambda = -3$). If $x_3 = 0$, then $x_4^2 = 4 \implies x_2^2 = 9 - 12 = -3$ (impossible). If $x_4 = 0$, then $x_3 = \pm 2$ and $x_2^2 = 9 - 8 = 1 \implies x_2 = \pm 1$. <strong>Points: $(0, \pm 1, \pm 2, 0)$.</strong></li>
+        <li><strong>Case 4 ($x_1 = 0, x_2 = 0$):</strong> Solving $x_3^2 + x_4^2 = 4$ and $2x_3^2 + 3x_4^2 = 9$ gives $x_4^2 = 1 \implies x_4 = \pm 1$ and $x_3^2 = 3 \implies x_3 = \pm\sqrt{3}$. <strong>Points: $(0, 0, \pm\sqrt{3}, \pm 1)$.</strong></li>
+      </ul>
+
+      <p><strong>Step 3: Classify extrema by eliminating $x_1^2$ and $x_2^2$.</strong><br>
+      From the constraints, $f = x_1^2 + x_2^2 = (4 - x_3^2 - x_4^2) + (9 - 2x_3^2 - 3x_4^2) = 13 - 3x_3^2 - 4x_4^2$.</p>
+      <ul>
+        <li><strong>$(\pm 2, \pm 3, 0, 0)$:</strong> $f = 13$. Since $3x_3^2 + 4x_4^2 \ge 0$, these are <strong>global (and local) maxima</strong>.</li>
+        <li><strong>$(0, 0, \pm\sqrt{3}, \pm 1)$:</strong> $f = 0$. Since $x_1^2 + x_2^2 \ge 0$, these are <strong>global (and local) minima</strong>.</li>
+        <li><strong>$(0, \pm 1, \pm 2, 0)$:</strong> $f = 1$. Perturbing $x_4 = \varepsilon$ with $x_1 = 0$ gives $f = 1 - \varepsilon^2 &lt; 1$; perturbing $x_1 = \varepsilon$ with $x_4 = 0$ gives $f = 1 + 3\varepsilon^2 &gt; 1$. So these are <strong>neither (saddle points)</strong>.</li>
+        <li><strong>$(\pm 1, 0, 0, \pm\sqrt{3})$:</strong> $f = 1$. Perturbing $x_3 = \varepsilon$ with $x_2 = 0$ gives $f = 1 - \frac{1}{3}\varepsilon^2 &lt; 1$; perturbing $x_2 = \varepsilon$ with $x_3 = 0$ gives $f = 1 + \frac{4}{3}\varepsilon^2 &gt; 1$. So these are <strong>neither (saddle points)</strong>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- QUESTION 4 -->
+  <div class="saq-card">
+    <div class="saq-header">SAQ 4 — Principal Axes of a Planar Section</div>
+    <p>Show that the extreme values of $f(x_1, x_2, x_3) = x_1^2 + x_2^2 + x_3^2$, subject to the two side conditions
+    $$\sum_{j=1}^3 \sum_{i=1}^3 a_{ij} x_i x_j = 1 \quad (a_{ij} = a_{ji}) \qquad \text{and} \qquad b_1 x_1 + b_2 x_2 + b_3 x_3 = 0, \quad (b_1, b_2, b_3) \neq (0, 0, 0),$$
+    are $t_1^{-1}, t_2^{-1}$, where $t_1$ and $t_2$ are the roots of the equation
+    $$\begin{vmatrix} b_1 & b_2 & b_3 & 0 \\ a_{11} - t & a_{12} & a_{13} & b_1 \\ a_{21} & a_{22} - t & a_{23} & b_2 \\ a_{31} & a_{32} & a_{33} - t & b_3 \end{vmatrix} = 0.$$
+    Show that this is a quadratic equation in $t$ and give a geometric argument to explain why the roots $t_1, t_2$ are real and positive.</p>
+    <button class="sol-btn" onclick="toggleSol('sol-ext-4')">Show / Hide Step-by-Step Solution</button>
+    <div class="sol-box" id="sol-ext-4">
+      <p><strong>Step 1: Apply Lagrange multipliers.</strong><br>
+      Since $a_{ij} = a_{ji}$, setting $\nabla f = \lambda \nabla g_1 + \mu \nabla g_2$ gives, for $i = 1, 2, 3$:</p>
+      $$2x_i = 2\lambda \sum_{j=1}^3 a_{ij} x_j + \mu b_i$$
+
+      <p><strong>Step 2: Find $\lambda$ in terms of $f(\mathbf{x})$.</strong><br>
+      Multiply the $i$-th equation by $x_i$ and sum from $i=1$ to $3$:</p>
+      $$2\sum_{i=1}^3 x_i^2 = 2\lambda \sum_{i=1}^3 \sum_{j=1}^3 a_{ij} x_i x_j + \mu \sum_{i=1}^3 b_i x_i = 2\lambda(1) + \mu(0) \implies f(\mathbf{x}) = \lambda$$
+
+      <p><strong>Step 3: Form the homogeneous system.</strong><br>
+      Let $t = \lambda^{-1} = f(\mathbf{x})^{-1}$ and $\nu = \frac{\mu}{2\lambda}$. Dividing the Lagrange equations by $2\lambda$ and including $b_1 x_1 + b_2 x_2 + b_3 x_3 = 0$ gives 4 homogeneous linear equations in $(x_1, x_2, x_3, \nu)$:</p>
+      $$\begin{aligned} b_1 x_1 + b_2 x_2 + b_3 x_3 + 0\cdot\nu &= 0 \\ (a_{11}-t)x_1 + a_{12}x_2 + a_{13}x_3 + b_1\nu &= 0 \\ a_{21}x_1 + (a_{22}-t)x_2 + a_{23}x_3 + b_2\nu &= 0 \\ a_{31}x_1 + a_{32}x_2 + (a_{33}-t)x_3 + b_3\nu &= 0 \end{aligned}$$
+      <p>For a nontrivial solution ($\mathbf{x} \neq \mathbf{0}$), the determinant of the coefficient matrix must be $0$, yielding the given determinant equation. Since $f(\mathbf{x}) = t^{-1}$, the extreme values are $t_1^{-1}$ and $t_2^{-1}$.</p>
+
+      <p><strong>Step 4: Why it is a quadratic equation in $t$.</strong><br>
+      The variable $t$ appears only in $(a_{11}-t), (a_{22}-t), (a_{33}-t)$. A $t^3$ term cannot appear because picking all three leaves only the $(1,4)$ entry, which is $0$. Expanding for $t^2$ yields the leading term $-(b_1^2 + b_2^2 + b_3^2)t^2$. Since $(b_1, b_2, b_3) \neq (0,0,0)$, the coefficient of $t^2$ is strictly nonzero, so the equation is quadratic in $t$.</p>
+
+      <p><strong>Step 5: Geometric argument.</strong><br>
+      When positive definite, $\sum a_{ij} x_i x_j = 1$ is an ellipsoid centered at the origin, and $b_1 x_1 + b_2 x_2 + b_3 x_3 = 0$ is a plane through the origin. Their intersection is an ellipse centered at the origin. Since $f(\mathbf{x}) = x_1^2 + x_2^2 + x_3^2$ is the squared distance from the origin, its extreme values are the squares of the semi-major and semi-minor axes—both real and strictly positive. Therefore, their reciprocals $t_1, t_2$ are also real and positive.</p>
+    </div>
+  </div>
+
+  <!-- QUESTION 5 -->
+  <div class="saq-card">
+    <div class="saq-header">SAQ 5 — Hadamard's Determinant Inequality</div>
+    <p>Let $\Delta = \det[x_{ij}]$ and let $\mathbf{X}_i = (x_{i1}, \dots, x_{in})$. A famous theorem of Hadamard states that $|\Delta| \le d_1 \cdots d_n$, if $d_1, \dots, d_n$ are $n$ positive constants such that $\|\mathbf{X}_i\|^2 = d_i^2$ ($i = 1, 2, \dots, n$). Prove this by treating $\Delta$ as a function of $n^2$ variables subject to $n$ constraints, using Lagrange's method to show that, when $\Delta$ has an extreme under these conditions, we must have
+    $$\Delta^2 = \begin{vmatrix} d_1^2 & 0 & 0 & \cdots & 0 \\ 0 & d_2^2 & 0 & \cdots & 0 \\ \vdots & \vdots & \vdots & & \vdots \\ 0 & 0 & 0 & \cdots & d_n^2 \end{vmatrix}.$$</p>
+    <button class="sol-btn" onclick="toggleSol('sol-ext-5')">Show / Hide Step-by-Step Solution (3×3 First + General n×n)</button>
+    <div class="sol-box" id="sol-ext-5">
+
+      <h4>Part A: Warm-Up — The $3 \times 3$ Case &amp; Connection to Cofactors</h4>
+      <p>Before jumping to $n \times n$, let's work through a $3 \times 3$ matrix explicitly so every algebraic step and geometric idea is crystal clear:</p>
+      $$X = \begin{bmatrix} x_{11} & x_{12} & x_{13} \\ x_{21} & x_{22} & x_{23} \\ x_{31} & x_{32} & x_{33} \end{bmatrix}$$
+      <p>The three row vectors $\mathbf{X}_1, \mathbf{X}_2, \mathbf{X}_3$ must satisfy the three sphere constraints:</p>
+      $$\begin{aligned}
+      g_1 &= x_{11}^2 + x_{12}^2 + x_{13}^2 - d_1^2 = 0 \\
+      g_2 &= x_{21}^2 + x_{22}^2 + x_{23}^2 - d_2^2 = 0 \\
+      g_3 &= x_{31}^2 + x_{32}^2 + x_{33}^2 - d_3^2 = 0
+      \end{aligned}$$
+
+      <p><strong>Step 1: Expand $\Delta$ along Row 1 using cofactors.</strong></p>
+      $$\Delta = x_{11} A_{11} + x_{12} A_{12} + x_{13} A_{13}$$
+      <p>where the three cofactors of Row 1 are:</p>
+      $$A_{11} = +\begin{vmatrix} x_{22} & x_{23} \\ x_{32} & x_{33} \end{vmatrix}, \qquad A_{12} = -\begin{vmatrix} x_{21} & x_{23} \\ x_{31} & x_{33} \end{vmatrix}, \qquad A_{13} = +\begin{vmatrix} x_{21} & x_{22} \\ x_{31} & x_{32} \end{vmatrix}.$$
+      <p>Because none of $A_{11}, A_{12}, A_{13}$ contain any variable from Row 1, differentiating $\Delta$ with respect to the Row 1 variables simply gives the cofactors themselves:</p>
+      $$\frac{\partial \Delta}{\partial x_{11}} = A_{11}, \qquad \frac{\partial \Delta}{\partial x_{12}} = A_{12}, \qquad \frac{\partial \Delta}{\partial x_{13}} = A_{13}.$$
+
+      <p><strong>Step 2: Apply Lagrange multipliers to Row 1.</strong><br>
+      Setting $\frac{\partial \Delta}{\partial x_{1j}} = \lambda_1 \frac{\partial g_1}{\partial x_{1j}}$ for $j = 1, 2, 3$ gives:</p>
+      $$A_{11} = 2\lambda_1 x_{11}, \qquad A_{12} = 2\lambda_1 x_{12}, \qquad A_{13} = 2\lambda_1 x_{13}.$$
+      <p>Defining the <strong>cofactor vector</strong> of Row 1 as $\mathbf{A}_1 = (A_{11}, A_{12}, A_{13})$, this becomes the compact vector equation:</p>
+      $$\mathbf{A}_1 = 2\lambda_1 \mathbf{X}_1.$$
+
+      <p><strong>Step 3: Geometric meaning — $\mathbf{A}_1$ is the cross product $\mathbf{X}_2 \times \mathbf{X}_3$!</strong><br>
+      Comparing the components of $\mathbf{A}_1$ with the 3D cross product shows they are identical:</p>
+      $$\mathbf{A}_1 = \bigl(x_{22}x_{33} - x_{23}x_{32},\; -(x_{21}x_{33} - x_{23}x_{31}),\; x_{21}x_{32} - x_{22}x_{31}\bigr) = \mathbf{X}_2 \times \mathbf{X}_3.$$
+      <p>Since $\mathbf{X}_2 \times \mathbf{X}_3$ is perpendicular to both $\mathbf{X}_2$ and $\mathbf{X}_3$, the condition $\mathbf{X}_2 \times \mathbf{X}_3 = 2\lambda_1 \mathbf{X}_1$ tells us geometrically that $\mathbf{X}_1$ must be perpendicular to both $\mathbf{X}_2$ and $\mathbf{X}_3$.</p>
+
+      <p><strong>Step 4: Algebraic proof of orthogonality (and proving $2\lambda_1 \neq 0$).</strong><br>
+      First, take the dot product of $\mathbf{A}_1 = 2\lambda_1 \mathbf{X}_1$ with $\mathbf{X}_1$:</p>
+      $$\mathbf{X}_1 \cdot \mathbf{A}_1 = x_{11}A_{11} + x_{12}A_{12} + x_{13}A_{13} = \Delta = 2\lambda_1 \|\mathbf{X}_1\|^2 = 2\lambda_1 d_1^2.$$
+      <p>At a maximum of $|\Delta|$, we know $\Delta \neq 0$ (since we can always pick three mutually orthogonal vectors of lengths $d_1, d_2, d_3$ to get $|\Delta| = d_1 d_2 d_3 &gt; 0$). Since $\Delta \neq 0$ and $d_1 &gt; 0$, we must have **$2\lambda_1 \neq 0$**.</p>
+
+      <p>Next, take the dot product of $\mathbf{A}_1 = 2\lambda_1 \mathbf{X}_1$ with $\mathbf{X}_2$:</p>
+      $$\mathbf{X}_2 \cdot \mathbf{A}_1 = 2\lambda_1 (\mathbf{X}_2 \cdot \mathbf{X}_1).$$
+      <p>The left-hand side is the determinant of the matrix obtained by replacing Row 1 with a copy of Row 2:</p>
+      $$\mathbf{X}_2 \cdot \mathbf{A}_1 = x_{21}A_{11} + x_{22}A_{12} + x_{23}A_{13} = \begin{vmatrix} x_{21} & x_{22} & x_{23} \\ x_{21} & x_{22} & x_{23} \\ x_{31} & x_{32} & x_{33} \end{vmatrix} = 0.$$
+      <p>Thus $2\lambda_1 (\mathbf{X}_2 \cdot \mathbf{X}_1) = 0$. Since $2\lambda_1 \neq 0$, we divide <strong>both sides of $2\lambda_1 (\mathbf{X}_2 \cdot \mathbf{X}_1) = 0$</strong> by $2\lambda_1$:</p>
+      $$\frac{2\lambda_1 (\mathbf{X}_2 \cdot \mathbf{X}_1)}{2\lambda_1} = \frac{0}{2\lambda_1} \implies \mathbf{X}_1 \cdot \mathbf{X}_2 = 0.$$
+      <p>Taking the dot product with $\mathbf{X}_3$ and dividing both sides of $2\lambda_1(\mathbf{X}_3 \cdot \mathbf{X}_1) = 0$ by $2\lambda_1$ gives $\mathbf{X}_1 \cdot \mathbf{X}_3 = 0$. Repeating the same argument for Row 2 gives $\mathbf{X}_2 \cdot \mathbf{X}_3 = 0$. Thus, all three rows are mutually orthogonal—forming a rectangular box of maximum volume $d_1 d_2 d_3$.</p>
+
+      <div class="callout warn" style="margin:0.9rem 0;">
+        <strong>Bonus — What if the $3 \times 3$ matrix $X$ is symmetric ($x_{ij} = x_{ji}$)?</strong>
+        <p style="margin-bottom:0.4rem;">If we enforce symmetry, each off-diagonal variable $x_{ij}$ ($i \neq j$) appears <em>twice</em> in $\Delta$ and in <em>two</em> constraints ($g_i$ and $g_j$):</p>
+        <ul style="margin-top:0;">
+          <li>By the chain rule, $\frac{\partial \Delta}{\partial x_{ij}} = A_{ij} + A_{ji} = 2A_{ij}$ (since a symmetric matrix has a symmetric cofactor matrix), while $\frac{\partial \Delta}{\partial x_{ii}} = A_{ii}$.</li>
+          <li>The Lagrange equations become $2A_{ij} = 2\lambda_i x_{ij} + 2\lambda_j x_{ij} \implies A_{ij} = (\lambda_i + \lambda_j)x_{ij}$ for $i \neq j$, and $A_{ii} = 2\lambda_i x_{ii}$ on the diagonal.</li>
+          <li><strong>Hadamard's inequality still holds:</strong> $|\det(X)| \le d_1 d_2 d_3$ remains true for every symmetric matrix, and the exact maximum $d_1 d_2 d_3$ is still achieved by the symmetric diagonal matrix $X = \operatorname{diag}(\pm d_1, \pm d_2, \pm d_3)$.</li>
+        </ul>
+      </div>
+
+      <hr style="border:0; border-top:1px solid #cbd5e1; margin:1.25rem 0;">
+
+      <h4>Part B: General $n \times n$ Proof</h4>
+      <p><strong>Step 1: Set up the constraints and cofactors.</strong><br>
+      We optimize $\Delta = \det[x_{ij}]$ subject to the $n$ constraints $g_i = \sum_{j=1}^n x_{ij}^2 - d_i^2 = 0$. Expanding $\Delta$ along row $i$ using cofactors $A_{ij}$ gives $\Delta = \sum_{k=1}^n x_{ik} A_{ik}$. Since $A_{ik}$ does not depend on entries of row $i$, we have:</p>
+      $$\frac{\partial \Delta}{\partial x_{ij}} = A_{ij}$$
+
+      <p><strong>Step 2: Apply Lagrange multipliers.</strong><br>
+      With multipliers $\lambda_1, \dots, \lambda_n$:</p>
+      $$\frac{\partial \Delta}{\partial x_{ij}} = \lambda_i \frac{\partial g_i}{\partial x_{ij}} \implies A_{ij} = 2\lambda_i x_{ij}$$
+
+      <p><strong>Step 3: Show the row vectors are mutually orthogonal.</strong><br>
+      Multiply $A_{ij} = 2\lambda_i x_{ij}$ by $x_{mj}$ and sum over $j = 1, \dots, n$:</p>
+      $$\sum_{j=1}^n x_{mj} A_{ij} = 2\lambda_i (\mathbf{X}_m \cdot \mathbf{X}_i)$$
+      <ul>
+        <li>When $m = i$, the left-hand side is $\Delta$ and the right-hand side is $2\lambda_i \|\mathbf{X}_i\|^2 = 2\lambda_i d_i^2$. Since the maximum satisfies $|\Delta| &gt; 0$ (achieved by orthogonal rows) and $d_i &gt; 0$, we have $2\lambda_i \neq 0$ for every $i$.</li>
+        <li>When $m \neq i$, the left-hand side is the determinant of a matrix with two identical rows, which is $0$. Dividing both sides of $2\lambda_i(\mathbf{X}_m \cdot \mathbf{X}_i) = 0$ by $2\lambda_i$ gives $\mathbf{X}_m \cdot \mathbf{X}_i = 0$ for all $i \neq m$.</li>
+      </ul>
+
+      <p><strong>Step 4: Compute $\Delta^2$.</strong><br>
+      Let $X = [x_{ij}]$. Then $\Delta^2 = \det(X)\det(X^T) = \det(XX^T)$. Since the $(i, m)$-entry of $XX^T$ is $\mathbf{X}_i \cdot \mathbf{X}_m$, which equals $d_i^2$ when $i = m$ and $0$ when $i \neq m$:</p>
+      $$\Delta^2 = \begin{vmatrix} d_1^2 & 0 & 0 & \cdots & 0 \\ 0 & d_2^2 & 0 & \cdots & 0 \\ \vdots & \vdots & \vdots & & \vdots \\ 0 & 0 & 0 & \cdots & d_n^2 \end{vmatrix} = d_1^2 d_2^2 \cdots d_n^2$$
+      <p>Taking square roots yields $|\Delta| = d_1 \cdots d_n$ at the extreme points, proving <strong>$|\Delta| \le d_1 \cdots d_n$</strong> for all matrices satisfying $\|\mathbf{X}_i\|^2 = d_i^2$.</p>
+    </div>
+  </div>
+  
+  <!-- QUESTION 6: Spectral Theorem via Lagrange Multipliers -->
+  <div class="saq-card">
+    <div class="saq-header">SAQ 6 — Real Symmetric Matrices Are Orthogonally Diagonalizable (Spectral Theorem)</div>
+    <p>Let $A$ be an $n \times n$ real symmetric matrix ($A^T = A$). Prove by mathematical induction on $n$ that $A$ is <strong>orthogonally diagonalizable</strong>—that is, there exists an orthogonal matrix $Q$ ($Q^T Q = I$) such that $Q^T A Q = D$ is a diagonal matrix.</p>
+    <p><em>(Use Lagrange multipliers to establish the existence of at least one real unit eigenvector, extend it to an orthonormal basis, and use the invariance of $\mathbf{v}_1^\perp$ under $A$.)</em></p>
+    <button class="sol-btn" onclick="toggleSol('sol-ext-6')">Show / Hide Step-by-Step Proof</button>
+    <div class="sol-box" id="sol-ext-6">
+
+      <h4>Step 1: Base Case ($n = 1$)</h4>
+      <p>For $n = 1$, $A = [a]$ is a $1 \times 1$ matrix, which is already diagonal. Taking the orthogonal matrix $Q = [1]$ (since $Q^T Q = [1][1] = [1]$) gives:</p>
+      $$Q^T A Q = [1][a][1] = [a]$$
+      <p>So the statement holds trivially for $n = 1$.</p>
+
+      <h4>Step 2: Inductive Hypothesis</h4>
+      <p>Assume that for some integer $n \ge 2$, every $(n-1) \times (n-1)$ real symmetric matrix is orthogonally diagonalizable. We will prove that any $n \times n$ real symmetric matrix $A$ is also orthogonally diagonalizable.</p>
+
+      <h4>Step 3: Existence of One Real Unit Eigenvector (via Lagrange Multipliers)</h4>
+      <p>Define the quadratic form $f: \mathbb{R}^n \to \mathbb{R}$ and the unit sphere constraint $g(\mathbf{x}) = 0$ by:</p>
+      $$f(\mathbf{x}) = \mathbf{x}^T A \mathbf{x} = \sum_{i=1}^n \sum_{j=1}^n a_{ij} x_i x_j, \qquad g(\mathbf{x}) = \|\mathbf{x}\|^2 - 1 = \mathbf{x}^T \mathbf{x} - 1 = 0$$
+      <p>Since the unit sphere $S^{n-1} = \{\mathbf{x} \in \mathbb{R}^n : \|\mathbf{x}\| = 1\}$ is <strong>compact</strong> (closed and bounded) and $f(\mathbf{x})$ is continuous, $f$ attains a global maximum at some unit vector $\mathbf{v}_1 \in S^{n-1}$.</p>
+      <p>Now apply Lagrange's method at $\mathbf{v}_1$: there exists a real scalar $\lambda_1 \in \mathbb{R}$ such that $\nabla f(\mathbf{v}_1) = \lambda_1 \nabla g(\mathbf{v}_1)$.</p>
+      <ul>
+        <li>Because $A$ is symmetric ($a_{ij} = a_{ji}$), the gradient of $f$ is $\nabla f(\mathbf{x}) = 2A\mathbf{x}$.</li>
+        <li>The gradient of $g$ is $\nabla g(\mathbf{x}) = 2\mathbf{x}$.</li>
+      </ul>
+      <p>Therefore, at $\mathbf{v}_1$:</p>
+      $$2A\mathbf{v}_1 = 2\lambda_1 \mathbf{v}_1 \implies A\mathbf{v}_1 = \lambda_1 \mathbf{v}_1$$
+      <p>This proves that $A$ has at least one <strong>real unit eigenvector</strong> $\mathbf{v}_1$ ($\|\mathbf{v}_1\| = 1$) with a corresponding <strong>real eigenvalue</strong> $\lambda_1$.</p>
+
+      <h4>Step 4: Extend to an Orthonormal Basis &amp; Use Invariance of $\mathbf{v}_1^\perp$</h4>
+      <p>Extend $\{\mathbf{v}_1\}$ to an orthonormal basis $\{\mathbf{v}_1, \mathbf{u}_2, \dots, \mathbf{u}_n\}$ of $\mathbb{R}^n$ (for example, using Gram–Schmidt). Form the $n \times n$ matrix whose columns are these basis vectors:</p>
+      $$P = \begin{bmatrix} \mathbf{v}_1 & \mathbf{u}_2 & \cdots & \mathbf{u}_n \end{bmatrix}$$
+      <p>Since the columns of $P$ are orthonormal, $P$ is an <strong>orthogonal matrix</strong> ($P^T P = I$).</p>
+
+      <p>Notice that the orthogonal complement $\mathbf{v}_1^\perp = \operatorname{span}\{\mathbf{u}_2, \dots, \mathbf{u}_n\}$ is <strong>invariant under $A$</strong>: for any $\mathbf{x} \in \mathbf{v}_1^\perp$ (meaning $\mathbf{x}^T \mathbf{v}_1 = 0$),</p>
+      $$(A\mathbf{x})^T \mathbf{v}_1 = \mathbf{x}^T A^T \mathbf{v}_1 = \mathbf{x}^T (A\mathbf{v}_1) = \mathbf{x}^T (\lambda_1 \mathbf{v}_1) = \lambda_1 (\mathbf{x}^T \mathbf{v}_1) = 0 \implies A\mathbf{x} \in \mathbf{v}_1^\perp$$
+
+      <p>Now compute the matrix $P^T A P$:</p>
+      <ul>
+        <li>Its first column is $P^T (A\mathbf{v}_1) = \lambda_1 P^T \mathbf{v}_1 = \lambda_1 \mathbf{e}_1 = \begin{bmatrix} \lambda_1 \\ \mathbf{0} \end{bmatrix}$.</li>
+        <li>Since $P^T A P$ is symmetric—$(P^T A P)^T = P^T A^T P = P^T A P$—its first row must also be $\begin{bmatrix} \lambda_1 & \mathbf{0}^T \end{bmatrix}$.</li>
+      </ul>
+      <p>Hence $P^T A P$ has the block-diagonal form:</p>
+      $$P^T A P = \begin{bmatrix} \lambda_1 & \mathbf{0}^T \\ \mathbf{0} & B \end{bmatrix}$$
+      <p>where $B$ is an $(n-1) \times (n-1)$ real <strong>symmetric</strong> matrix ($B^T = B$).</p>
+
+      <h4>Step 5: Apply the Inductive Hypothesis</h4>
+      <p>By the inductive hypothesis, since $B$ is $(n-1) \times (n-1)$ and real symmetric, there exists an $(n-1) \times (n-1)$ orthogonal matrix $R$ such that $R^T B R = D'$ is diagonal.</p>
+      <p>Define the $n \times n$ block matrix $\tilde{R}$ and set $Q = P\tilde{R}$:</p>
+      $$\tilde{R} = \begin{bmatrix} 1 & \mathbf{0}^T \\ \mathbf{0} & R \end{bmatrix}, \qquad Q = P\tilde{R}$$
+      <p>Because $\tilde{R}$ is orthogonal ($\tilde{R}^T \tilde{R} = I$) and the product of two orthogonal matrices is orthogonal, $Q$ is orthogonal ($Q^T Q = \tilde{R}^T (P^T P) \tilde{R} = I$). Finally:</p>
+      $$\begin{aligned}
+      Q^T A Q &= \tilde{R}^T (P^T A P) \tilde{R} \\
+      &= \begin{bmatrix} 1 & \mathbf{0}^T \\ \mathbf{0} & R^T \end{bmatrix} \begin{bmatrix} \lambda_1 & \mathbf{0}^T \\ \mathbf{0} & B \end{bmatrix} \begin{bmatrix} 1 & \mathbf{0}^T \\ \mathbf{0} & R \end{bmatrix} \\
+      &= \begin{bmatrix} \lambda_1 & \mathbf{0}^T \\ \mathbf{0} & R^T B R \end{bmatrix} = \begin{bmatrix} \lambda_1 & \mathbf{0}^T \\ \mathbf{0} & D' \end{bmatrix} = D
+      \end{aligned}$$
+      <p>which is a diagonal matrix. By mathematical induction, every $n \times n$ real symmetric matrix is orthogonally diagonalizable. $\blacksquare$</p>
+
+    </div>
+  </div>
+  </section>
+```[cite: 1, 2, 3]
+
+</main>
+
+<script>
+// ==================== UI HELPERS ====================
+function toggleSol(id) {
+  const el = document.getElementById(id);
+  el.style.display = (el.style.display === 'block') ? 'none' : 'block';
+}
+
+function checkSAQ(groupId, chosenIdx, isCorrect) {
+  const container = document.getElementById(groupId + '-opts');
+  const buttons = container.querySelectorAll('.saq-option');
+  buttons.forEach((btn, idx) => {
+    btn.classList.remove('correct', 'wrong');
+    if (idx === chosenIdx) {
+      btn.classList.add(isCorrect ? 'correct' : 'wrong');
+    }
+  });
+}
+
+function openTab(evt, tabId) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  evt.currentTarget.classList.add('active');
+}
+
+// ==================== LAB 1: 2D KISSING CURVES CANVAS ====================
+const c2d = document.getElementById('canvas2d');
+const ctx2 = c2d.getContext('2d');
+const angleSlider = document.getElementById('angleSlider');
+const cSlider = document.getElementById('cSlider');
+const angleVal = document.getElementById('angleVal');
+const cVal = document.getElementById('cVal');
+const readout2d = document.getElementById('readout2d');
+
+let dragging2d = false;
+
+function jumpPreset(deg, cLevel) {
+  angleSlider.value = deg;
+  cSlider.value = cLevel;
+  draw2D();
+}
+
+function toScreen2D(x, y) {
+  const scale = 140;
+  return [c2d.width / 2 + x * scale, c2d.height / 2 - y * scale];
+}
+
+function drawHyperbola(cLevel, color, lineWidth, dashed = false) {
+  const k = cLevel - 1; // xy = k
+  ctx2.save();
+  ctx2.strokeStyle = color;
+  ctx2.lineWidth = lineWidth;
+  if (dashed) ctx2.setLineDash([5, 5]);
+
+  if (Math.abs(k) < 0.005) {
+    // Axes x=0 and y=0
+    ctx2.beginPath();
+    ctx2.moveTo(0, c2d.height/2); ctx2.lineTo(c2d.width, c2d.height/2);
+    ctx2.moveTo(c2d.width/2, 0); ctx2.lineTo(c2d.width/2, c2d.height);
+    ctx2.stroke();
+    ctx2.restore();
+    return;
+  }
+
+  // Draw positive and negative x branches
+  [-1, 1].forEach(sign => {
+    ctx2.beginPath();
+    let started = false;
+    for (let px = 0.05; px <= 1.7; px += 0.02) {
+      const x = sign * px;
+      const y = k / x;
+      if (Math.abs(y) > 1.7) continue;
+      const [sx, sy] = toScreen2D(x, y);
+      if (!started) { ctx2.moveTo(sx, sy); started = true; }
+      else ctx2.lineTo(sx, sy);
+    }
+    ctx2.stroke();
+  });
+  ctx2.restore();
+}
+
+function drawArrow2D(x0, y0, dx, dy, color, label) {
+  const [sx0, sy0] = toScreen2D(x0, y0);
+  const scaleVec = 0.35;
+  const [sx1, sy1] = toScreen2D(x0 + dx * scaleVec, y0 + dy * scaleVec);
+  const angle = Math.atan2(sy1 - sy0, sx1 - sx0);
+
+  ctx2.save();
+  ctx2.strokeStyle = color;
+  ctx2.fillStyle = color;
+  ctx2.lineWidth = 3;
+  ctx2.beginPath();
+  ctx2.moveTo(sx0, sy0);
+  ctx2.lineTo(sx1, sy1);
+  ctx2.stroke();
+
+  // Arrowhead
+  ctx2.beginPath();
+  ctx2.moveTo(sx1, sy1);
+  ctx2.lineTo(sx1 - 10 * Math.cos(angle - 0.4), sy1 - 10 * Math.sin(angle - 0.4));
+  ctx2.lineTo(sx1 - 10 * Math.cos(angle + 0.4), sy1 - 10 * Math.sin(angle + 0.4));
+  ctx2.closePath();
+  ctx2.fill();
+
+  ctx2.font = 'bold 13px sans-serif';
+  ctx2.fillText(label, sx1 + 8, sy1 - 6);
+  ctx2.restore();
+}
+
+function draw2D() {
+  const deg = parseFloat(angleSlider.value);
+  const theta = deg * Math.PI / 180;
+  const cLevel = parseFloat(cSlider.value);
+
+  const x = Math.cos(theta);
+  const y = Math.sin(theta);
+  const fHere = x * y + 1;
+
+  // Update labels
+  angleVal.textContent = `${deg.toFixed(0)}°`;
+  let statusTag = 'Secant (Crosses Circle)';
+  if (Math.abs(cLevel - 1.5) < 0.015) statusTag = 'KISSING MAX (c = 1.5)!';
+  else if (Math.abs(cLevel - 0.5) < 0.015) statusTag = 'KISSING MIN (c = 0.5)!';
+  else if (cLevel > 1.5 || cLevel < 0.5) statusTag = 'Non-Intersecting (Unreachable)';
+  cVal.textContent = `${cLevel.toFixed(2)} — ${statusTag}`;
+
+  ctx2.clearRect(0, 0, c2d.width, c2d.height);
+
+  // Grid & Axes
+  ctx2.strokeStyle = '#334155';
+  ctx2.lineWidth = 1;
+  ctx2.beginPath();
+  ctx2.moveTo(0, c2d.height/2); ctx2.lineTo(c2d.width, c2d.height/2);
+  ctx2.moveTo(c2d.width/2, 0); ctx2.lineTo(c2d.width/2, c2d.height);
+  ctx2.stroke();
+
+  // Background faint reference hyperbolas
+  [0.5, 0.75, 1.0, 1.25, 1.5].forEach(lvl => {
+    drawHyperbola(lvl, 'rgba(148, 163, 184, 0.22)', 1, true);
+  });
+
+  // Active slider hyperbola f(x,y) = cLevel
+  const isKissing = Math.abs(cLevel - 1.5) < 0.015 || Math.abs(cLevel - 0.5) < 0.015;
+  drawHyperbola(cLevel, isKissing ? '#10b981' : '#38bdf8', isKissing ? 3 : 2.2);
+
+  // Unit circle g(x,y) = x^2 + y^2 - 1 = 0
+  const [cx, cy] = toScreen2D(0, 0);
+  ctx2.strokeStyle = '#f43f5e';
+  ctx2.lineWidth = 3;
+  ctx2.beginPath();
+  ctx2.arc(cx, cy, 140, 0, Math.PI * 2);
+  ctx2.stroke();
+
+  // Shared tangent line at (x, y) to unit circle
+  const [px, py] = toScreen2D(x, y);
+  const tx = -y, ty = x;
+  const [t1x, t1y] = toScreen2D(x - 0.55 * tx, y - 0.55 * ty);
+  const [t2x, t2y] = toScreen2D(x + 0.55 * tx, y + 0.55 * ty);
+  ctx2.save();
+  ctx2.strokeStyle = '#fbbf24';
+  ctx2.setLineDash([4, 4]);
+  ctx2.lineWidth = 1.8;
+  ctx2.beginPath();
+  ctx2.moveTo(t1x, t1y); ctx2.lineTo(t2x, t2y);
+  ctx2.stroke();
+  ctx2.restore();
+
+  // Gradients at (x, y): grad f = <y, x>, grad g = <2x, 2y>
+  drawArrow2D(x, y, y, x, '#38bdf8', '∇f = ⟨y, x⟩');
+  drawArrow2D(x, y, 2 * x, 2 * y, '#f43f5e', '∇g = ⟨2x, 2y⟩');
+
+  // Draggable Point
+  ctx2.fillStyle = '#ffffff';
+  ctx2.beginPath();
+  ctx2.arc(px, py, 7, 0, Math.PI * 2);
+  ctx2.fill();
+  ctx2.strokeStyle = '#0f172a';
+  ctx2.lineWidth = 2;
+  ctx2.stroke();
+
+  // Compute alignment (cross product y*(2y) - x*(2x))
+  const cross = Math.abs(2 * y * y - 2 * x * x);
+  const aligned = cross < 0.06;
+  readout2d.innerHTML =
+    `Point (x, y) = (${x.toFixed(3)}, ${y.toFixed(3)})<br>` +
+    `Surface Height f(x,y) = xy + 1 = <strong>${fHere.toFixed(3)}</strong><br>` +
+    `∇f = ⟨${y.toFixed(2)}, ${x.toFixed(2)}⟩ | ∇g = ⟨${(2*x).toFixed(2)}, ${(2*y).toFixed(2)}⟩<br>` +
+    `Alignment: <strong style="color:${aligned ? '#34d399' : '#fbbf24'}">${aligned ? 'PARALLEL (∇f = λ∇g) — EXTREMUM!' : 'Not Parallel (Keep sliding)'}</strong>`;
+}
+
+c2d.addEventListener('mousedown', () => dragging2d = true);
+window.addEventListener('mouseup', () => dragging2d = false);
+c2d.addEventListener('mousemove', (e) => {
+  if (!dragging2d) return;
+  const rect = c2d.getBoundingClientRect();
+  const mx = (e.clientX - rect.left) * (c2d.width / rect.width) - c2d.width / 2;
+  const my = c2d.height / 2 - (e.clientY - rect.top) * (c2d.height / rect.height);
+  let deg = Math.atan2(my, mx) * 180 / Math.PI;
+  if (deg < 0) deg += 360;
+  angleSlider.value = Math.round(deg);
+  cSlider.value = (Math.cos(deg * Math.PI / 180) * Math.sin(deg * Math.PI / 180) + 1).toFixed(2);
+  draw2D();
+});
+angleSlider.addEventListener('input', draw2D);
+cSlider.addEventListener('input', draw2D);
+
+// ==================== LAB 2: 3D TWO-CONSTRAINTS CANVAS ====================
+const c3d = document.getElementById('canvas3d');
+const ctx3 = c3d.getContext('2d');
+const t3dSlider = document.getElementById('t3dSlider');
+const azSlider = document.getElementById('azSlider');
+const t3dVal = document.getElementById('t3dVal');
+const azVal = document.getElementById('azVal');
+const readout3d = document.getElementById('readout3d');
+
+let showNormalPlane = true;
+let show3DGrads = true;
+
+function toggle3D(which) {
+  if (which === 'plane') {
+    showNormalPlane = !showNormalPlane;
+    document.getElementById('togPlane').classList.toggle('active-toggle');
+  } else {
+    show3DGrads = !show3DGrads;
+    document.getElementById('togGrads').classList.toggle('active-toggle');
+  }
+  draw3D();
+}
+
+function set3DPreset(deg) {
+  t3dSlider.value = deg;
+  draw3D();
+}
+
+function project3D(x, y, z, azRad) {
+  const elRad = 0.42;
+  // Rotate around Z by azRad
+  const xr = x * Math.cos(azRad) - y * Math.sin(azRad);
+  const yr = x * Math.sin(azRad) + y * Math.cos(azRad);
+  // Tilt
+  const sx = c3d.width / 2 + xr * 42;
+  const sy = c3d.height / 2 - (z * Math.cos(elRad) - yr * Math.sin(elRad)) * 42;
+  return [sx, sy];
+}
+
+function drawArrow3D(p0, vec, azRad, color, label, scale = 0.35) {
+  const [sx0, sy0] = project3D(p0[0], p0[1], p0[2], azRad);
+  const [sx1, sy1] = project3D(p0[0] + vec[0]*scale, p0[1] + vec[1]*scale, p0[2] + vec[2]*scale, azRad);
+  const ang = Math.atan2(sy1 - sy0, sx1 - sx0);
+
+  ctx3.save();
+  ctx3.strokeStyle = color;
+  ctx3.fillStyle = color;
+  ctx3.lineWidth = 3;
+  ctx3.beginPath();
+  ctx3.moveTo(sx0, sy0); ctx3.lineTo(sx1, sy1);
+  ctx3.stroke();
+
+  ctx3.beginPath();
+  ctx3.moveTo(sx1, sy1);
+  ctx3.lineTo(sx1 - 9 * Math.cos(ang - 0.4), sy1 - 9 * Math.sin(ang - 0.4));
+  ctx3.lineTo(sx1 - 9 * Math.cos(ang + 0.4), sy1 - 9 * Math.sin(ang + 0.4));
+  ctx3.closePath();
+  ctx3.fill();
+
+  ctx3.font = 'bold 12px sans-serif';
+  ctx3.fillText(label, sx1 + 6, sy1 - 5);
+  ctx3.restore();
+}
+
+function draw3D() {
+  const tDeg = parseFloat(t3dSlider.value);
+  const t = tDeg * Math.PI / 180;
+  const azDeg = parseFloat(azSlider.value);
+  const az = azDeg * Math.PI / 180;
+
+  azVal.textContent = `${azDeg.toFixed(0)}°`;
+  let labelStatus = '';
+  if (tDeg === 0 || tDeg === 360) labelStatus = ' (MAX: 2√7 ≈ 5.29)';
+  else if (tDeg === 180) labelStatus = ' (MIN: -2√7 ≈ -5.29)';
+  t3dVal.textContent = `${tDeg.toFixed(0)}°${labelStatus}`;
+
+  ctx3.clearRect(0, 0, c3d.width, c3d.height);
+
+  // Orthonormal basis for plane x + y + z = 0:
+  // u = (-1/sqrt(2), 0, 1/sqrt(2)), v = (-1/sqrt(6), 2/sqrt(6), -1/sqrt(6))
+  // Circle of radius R = sqrt(14) in that plane:
+  const R = Math.sqrt(14);
+  const u = [-1/Math.SQRT2, 0, 1/Math.SQRT2];
+  const v = [-1/Math.sqrt(6), 2/Math.sqrt(6), -1/Math.sqrt(6)];
+
+  // Wireframe Sphere x^2+y^2+z^2 = 14
+  ctx3.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+  ctx3.lineWidth = 1;
+  for (let lat = -60; lat <= 60; lat += 30) {
+    const lr = lat * Math.PI / 180;
+    ctx3.beginPath();
+    for (let lon = 0; lon <= 360; lon += 10) {
+      const lnr = lon * Math.PI / 180;
+      const sx = R * Math.cos(lr) * Math.cos(lnr);
+      const sy = R * Math.cos(lr) * Math.sin(lnr);
+      const sz = R * Math.sin(lr);
+      const [px, py] = project3D(sx, sy, sz, az);
+      if (lon === 0) ctx3.moveTo(px, py); else ctx3.lineTo(px, py);
+    }
+    ctx3.stroke();
+  }
+
+  // Intersection Loop g=0 & h=0
+  ctx3.strokeStyle = '#f59e0b';
+  ctx3.lineWidth = 3;
+  ctx3.beginPath();
+  for (let a = 0; a <= 360; a += 5) {
+    const ar = a * Math.PI / 180;
+    const lx = R * (Math.cos(ar)*u[0] + Math.sin(ar)*v[0]);
+    const ly = R * (Math.cos(ar)*u[1] + Math.sin(ar)*v[1]);
+    const lz = R * (Math.cos(ar)*u[2] + Math.sin(ar)*v[2]);
+    const [px, py] = project3D(lx, ly, lz, az);
+    if (a === 0) ctx3.moveTo(px, py); else ctx3.lineTo(px, py);
+  }
+  ctx3.stroke();
+
+  // Current point P(t) on the intersection circle
+  const P = [
+    R * (Math.cos(t)*u[0] + Math.sin(t)*v[0]),
+    R * (Math.cos(t)*u[1] + Math.sin(t)*v[1]),
+    R * (Math.cos(t)*u[2] + Math.sin(t)*v[2])
+  ];
+
+  // Gradients at P:
+  // grad g = <2x, 2y, 2z>, grad h = <1, 1, 1>, grad f = <1, 2, 3>
+  const gradG = [2*P[0], 2*P[1], 2*P[2]];
+  const gradH = [1, 1, 1];
+  const gradF = [1, 2, 3];
+
+  // Normal plane spanned by gradG and gradH at P
+  if (showNormalPlane) {
+    const gNorm = Math.hypot(...gradG);
+    const e1 = gradG.map(c => c / gNorm);
+    const hNorm = Math.hypot(...gradH);
+    const e2 = gradH.map(c => c / hNorm);
+    const corners = [
+      [-1.5, -1.5], [1.5, -1.5], [1.5, 1.5], [-1.5, 1.5]
+    ].map(([c1, c2]) => project3D(
+      P[0] + c1*e1[0] + c2*e2[0],
+      P[1] + c1*e1[1] + c2*e2[1],
+      P[2] + c1*e1[2] + c2*e2[2],
+      az
+    ));
+    ctx3.fillStyle = 'rgba(16, 185, 129, 0.22)';
+    ctx3.strokeStyle = '#10b981';
+    ctx3.lineWidth = 1.5;
+    ctx3.beginPath();
+    corners.forEach(([cx, cy], idx) => idx === 0 ? ctx3.moveTo(cx, cy) : ctx3.lineTo(cx, cy));
+    ctx3.closePath();
+    ctx3.fill();
+    ctx3.stroke();
+  }
+
+  if (show3DGrads) {
+    drawArrow3D(P, gradG, az, '#f43f5e', '∇g (Sphere)', 0.22);
+    drawArrow3D(P, gradH, az, '#a855f7', '∇h (Plane)', 1.2);
+  }
+  drawArrow3D(P, gradF, az, '#38bdf8', '∇f = ⟨1,2,3⟩', 0.45);
+
+  const [ppx, ppy] = project3D(P[0], P[1], P[2], az);
+  ctx3.fillStyle = '#ffffff';
+  ctx3.beginPath();
+  ctx3.arc(ppx, ppy, 6.5, 0, Math.PI * 2);
+  ctx3.fill();
+
+  const fVal = P[0] + 2*P[1] + 3*P[2];
+  const isExtremum = (tDeg === 0 || tDeg === 360 || tDeg === 180);
+  readout3d.innerHTML =
+    `P(t) = (${P[0].toFixed(2)}, ${P[1].toFixed(2)}, ${P[2].toFixed(2)})<br>` +
+    `Objective f(x,y,z) = x + 2y + 3z = <strong>${fVal.toFixed(3)}</strong><br>` +
+    `Status: <strong style="color:${isExtremum ? '#34d399' : '#fbbf24'}">${isExtremum ? '∇f lies INSIDE Normal Plane (∇f = λ∇g + μ∇h)!' : '∇f has component along curve tangent T'}</strong>`;
+}
+
+t3dSlider.addEventListener('input', draw3D);
+azSlider.addEventListener('input', draw3D);
+
+// Initial renders
+draw2D();
+draw3D();
+</script>
+</body>
+</html>
