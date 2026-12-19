@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Jacobian: A Lecture for Everyone</title>
+<style>
+:root{--bg:#fff;--fg:#1c1c22;--mut:#5b5b66;--ac:#0a6cbd;--bx:#f2f4f8;--bd:#d5d9e2;--ok:#0b7a43;--wn:#d9a030}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--fg:#e8e8ee;--mut:#9a9aa8;--ac:#6cb6ff;--bx:#111118;--bd:#2a2a36;--ok:#5fd394;--wn:#e0a030}}
+:root[data-theme="dark"]{--bg:#000;--fg:#e8e8ee;--mut:#9a9aa8;--ac:#6cb6ff;--bx:#111118;--bd:#2a2a36;--ok:#5fd394;--wn:#e0a030}
+*{box-sizing:border-box}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.65 Georgia,"Times New Roman",serif}
+main{max-width:780px;margin:0 auto;padding:24px 18px 80px}
+h1{font-size:2rem;line-height:1.2}h2{margin-top:2.4em;border-bottom:1px solid var(--bd);padding-bottom:.2em;color:var(--ac)}h3{margin-top:1.6em}
+.sub,.t{color:var(--mut)}.t{font:.85rem system-ui,sans-serif}
+.ex,.key,details{background:var(--bx);border:1px solid var(--bd);border-radius:8px;padding:10px 16px;margin:16px 0}
+.key{border-left:4px solid var(--ac)}.ex{border-left:4px solid var(--ok)}
+.ex>b:first-child,.key>b:first-child{font-family:system-ui,sans-serif;font-size:.8rem;text-transform:uppercase;letter-spacing:.05em}
+summary{cursor:pointer;font-weight:bold}
+/* matrices: <m>2x,1;1,2y</m> is turned into a real bracketed table by the script */
+m{display:inline-block;vertical-align:middle;margin:0 .3em;padding:0 .55em;position:relative;line-height:1.15;font-style:normal}
+m::before,m::after{content:"";position:absolute;top:.04em;bottom:.04em;width:.30em;border:1.6px solid currentColor;pointer-events:none}
+m::before{left:0;border-right:0;border-radius:3px 0 0 3px}
+m::after{right:0;border-left:0;border-radius:0 3px 3px 0}
+m table{border-collapse:collapse;margin:0}
+m td{padding:0 6px;text-align:center;font-style:italic;white-space:nowrap}
+.wide{overflow-x:auto}
+table.s{border-collapse:collapse;width:100%;font-size:.92rem}table.s td,table.s th{border:1px solid var(--bd);padding:6px 8px;text-align:left;vertical-align:top}
+nav a{color:var(--ac)}
+.q{border-left:4px solid var(--wn);background:var(--bx);border-radius:8px;padding:8px 16px;margin:16px 0}.q details{margin:8px 0;padding:4px 12px}
+.pf{border-left:4px solid var(--mut);padding:2px 16px;margin:14px 0}
+pre{overflow-x:auto;background:var(--bx);border:1px solid var(--bd);border-radius:8px;padding:10px 14px;font-size:.85rem}
+ol.steps li,ul.tight li{margin:.35em 0}
+figure{margin:14px 0}figcaption{font:.85rem system-ui,sans-serif;color:var(--mut);margin-top:4px}
+</style></head><body><main>
+<h1>The Jacobian Matrix<br><span class="sub" style="font-size:1.1rem">One idea, many faces: the best straight-line picture of any smooth map</span></h1>
+<p class="t">One long lecture (about 3½ hours; natural breaks after Sections 7 and 12). You only need to know how to compute a partial derivative.</p>
+<nav class="t">Contents: <a href="#s1">1 Big idea</a> · <a href="#s2">2 Definition</a> · <a href="#s3">3 Examples</a> · <a href="#s4">4 Linear approximation</a> · <a href="#s4c">4c The linear map (ax+by, cx+dy)</a> · <a href="#s5">5 Gradient</a> · <a href="#s6">6 Symmetric?</a> · <a href="#s7">7 Zero matrix, zero determinant</a> · <a href="#s8">8 Eigenvalues</a> · <a href="#s8b">8b Case study</a> · <a href="#s9">9 Inverse function theorem</a> · <a href="#s10">10 Newton</a> · <a href="#s11">11 Hartman–Grobman</a> · <a href="#s12">12 Backprop</a> · <a href="#s13">13 Max/min</a> · <a href="#s14">14 More uses</a> · <a href="#s15">15 Integration</a> · <a href="#s16">16 Exercises</a> · <a href="#s17">17 More exercises</a></nav>
+
+<h2 id="s1">1. The big idea</h2>
+<p>In one variable, the derivative f′(a) answers: <i>if I nudge the input a little, how much does the output move?</i> Answer: about f′(a) times the nudge. The tangent line is the best straight-line copy of a curve near a point.</p>
+<p>Now let a machine take <b>several</b> numbers in and give <b>several</b> numbers out, like (x, y) ↦ (u, v). Nudging x and y moves u and v, and each output reacts to each input. That is a table of <i>numbers</i>, and the table is the <b>Jacobian</b>. It is the tangent line of a many-variable machine. Everything today is a consequence of that one sentence.</p>
+
+<figure>
+<svg viewBox="0 0 470 150" width="100%" style="max-width:540px;color:var(--fg)" role="img" aria-label="A many-input machine and its table of sensitivities">
+<defs><marker id="ar1" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L7 3L0 6z" fill="currentColor"/></marker></defs>
+<rect x="170" y="30" width="120" height="90" rx="8" fill="none" stroke="currentColor"/>
+<text x="230" y="72" font-size="15" fill="currentColor" text-anchor="middle">machine f</text>
+<text x="230" y="94" font-size="11" fill="var(--mut)" text-anchor="middle">(x, y) ↦ (u, v)</text>
+<g stroke="currentColor" marker-end="url(#ar1)"><line x1="90" y1="55" x2="165" y2="55"/><line x1="90" y1="95" x2="165" y2="95"/><line x1="295" y1="55" x2="370" y2="55"/><line x1="295" y1="95" x2="370" y2="95"/></g>
+<text x="20" y="60" font-size="13" fill="currentColor">x (size)</text><text x="20" y="100" font-size="13" fill="currentColor">y (bedrooms)</text>
+<text x="385" y="60" font-size="13" fill="currentColor">u = price</text><text x="385" y="100" font-size="13" fill="currentColor">v = days</text>
+<text x="235" y="140" font-size="12" fill="var(--ac)" text-anchor="middle">the Jacobian is the table of all four sensitivities ∂u/∂x, ∂u/∂y, ∂v/∂x, ∂v/∂y</text>
+</svg>
+</figure>
+
+<h3>A motivating story: pricing a house</h3>
+<p>A model predicts a house price P from two inputs: size (square feet) and number of bedrooms. A buyer asks: <i>how much does the price change if the house is a bit bigger?</i> Take a house of 1500 sq ft with 3 bedrooms priced at $250,000. The model says the same house at 1600 sq ft (still 3 bedrooms) is $270,000. The change is $20,000 for 100 sq ft, so about <b>$200 per square foot</b>. That number is a partial derivative ∂P/∂size, found by changing <i>one</i> input and freezing the other.</p>
+<ul class="tight"><li>Do the same for bedrooms (size frozen) to get ∂P/∂bedrooms. Suppose, for illustration, the model says one more bedroom adds $12,000. Then the sensitivities are (200, 12000), a <b>1×2 row</b>: one output, two inputs. That row is the Jacobian here (and it is the gradient).</li>
+<li><b>Trap:</b> comparing a 1500 sq ft, 3-bedroom house with a 2000 sq ft, 4-bedroom one changes <i>both</i> inputs at once, so the price difference mixes two effects. A partial derivative isolates one.</li>
+<li><b>The answer depends on where you stand:</b> $200/sq ft near 1500 sq ft need not hold near 4000 sq ft. A Jacobian is always “at a point”.</li>
+<li>Now imagine a model that predicts price <i>and</i> days-on-market from the same inputs: two outputs, two inputs, a 2×2 table. That is the general picture.</li></ul>
+
+<figure>
+<svg viewBox="0 0 460 150" width="100%" style="max-width:520px;color:var(--fg)" role="img" aria-label="Secant versus tangent slope">
+<path d="M30 135H250M30 135V10" stroke="currentColor" stroke-width=".6"/>
+<path d="M30 120Q160 115 240 30" fill="none" stroke="currentColor" stroke-width="2"/>
+<line x1="107.5" y1="112.1" x2="187.5" y2="77.9" stroke="var(--ok)"/>
+<line x1="127.5" y1="104.6" x2="188" y2="75.6" stroke="var(--ac)" stroke-dasharray="4"/>
+<circle cx="147.5" cy="95" r="3" fill="var(--ok)"/><circle cx="168" cy="85.2" r="3" fill="var(--ac)"/>
+<text x="34" y="148" font-size="11" fill="currentColor">size →</text><text x="36" y="22" font-size="11" fill="currentColor">price</text>
+<text x="270" y="50" font-size="12" fill="var(--ok)">dashed: change over a finite step (+100 sq ft)</text>
+<text x="270" y="72" font-size="12" fill="var(--ac)">solid: the true derivative at the point</text>
+<text x="270" y="94" font-size="12" fill="currentColor">the smaller the step, the closer they agree</text>
+</svg>
+<figcaption>Schematic. A finite difference such as ($270,000 − $250,000)/100 is a slightly blurred copy of the derivative.</figcaption>
+</figure>
+
+<div class='q'><b>Pause and predict.</b><br>(1) If f(x,y) = (x+y, x−y), what should its Jacobian be, and what does it do to areas?<details><summary>Answer</summary>J = <m>1,1;1,−1</m>, det = (1)(−1) − (1)(1) = −2. Areas are multiplied by |−2| = 2, and the minus sign says the picture is mirrored. Check on the unit square: it goes to the parallelogram (0,0), (1,1), (1,−1), (2,0), whose diagonals are both 2 — area 2. ✓</details>(2) A weather model takes (latitude, longitude, altitude) and returns (temperature, pressure). What shape is its Jacobian?<details><summary>Answer</summary>2 rows (outputs) × 3 columns (inputs). It is <i>not</i> square, so it has no determinant.</details>(3) Why can the same function have a different Jacobian at different points?<details><summary>Answer</summary>Because a non-linear function bends differently in different places. For f(x,y) = (x², y) the Jacobian is <m>2x,0;0,1</m>, which is <m>2,0;0,1</m> at x = 1 but <m>6,0;0,1</m> at x = 3.</details></div>
+
+<h2 id="s2">2. Definition</h2>
+<div class="key"><b>Definition</b><br>For f = (f₁,…,f<sub>m</sub>) depending on x = (x₁,…,x<sub>n</sub>), the Jacobian is the m×n matrix whose entry in row i, column j is ∂f<sub>i</sub>/∂x<sub>j</sub>.
+<br><b>Memory trick:</b> one <u>row</u> per output, one <u>column</u> per input. Row i is the gradient of f<sub>i</sub>.</div>
+<p>Notation: J<sub>f</sub>(a), Df(a), or ∂(f₁,f₂)/∂(x,y). When it is square (m = n), its determinant is also called “the Jacobian”.</p>
+<div class="key"><b>Recipe for computing a Jacobian</b>
+<ol class="steps" style="margin:.4em 0"><li>Write the outputs in order: f₁, …, f<sub>m</sub>.</li><li>Write the inputs in order: x₁, …, x<sub>n</sub>.</li><li>For each output f<sub>i</sub>, compute all n partial derivatives, freezing one input at a time. That is row i.</li><li>Stack the rows. The answer is an m×n table.</li><li>If you need numbers at a point, substitute the point at the end (never before differentiating).</li></ol></div>
+
+<figure>
+<svg viewBox='0 0 460 130' width='100%' style='max-width:520px;color:var(--fg)' role='img' aria-label='Matrix layout'>
+<g fill='var(--bx)' stroke='currentColor'><rect x='140' y='30' width='80' height='36'/><rect x='220' y='30' width='80' height='36'/><rect x='300' y='30' width='80' height='36'/><rect x='140' y='66' width='80' height='36'/><rect x='220' y='66' width='80' height='36'/><rect x='300' y='66' width='80' height='36'/></g>
+<g font-size='12' fill='currentColor' text-anchor='middle'><text x='180' y='52'>∂f₁/∂x₁</text><text x='260' y='52'>∂f₁/∂x₂</text><text x='340' y='52'>∂f₁/∂x₃</text><text x='180' y='88'>∂f₂/∂x₁</text><text x='260' y='88'>∂f₂/∂x₂</text><text x='340' y='88'>∂f₂/∂x₃</text><text x='180' y='22' fill='var(--ac)'>input x₁</text><text x='260' y='22' fill='var(--ac)'>input x₂</text><text x='340' y='22' fill='var(--ac)'>input x₃</text><text x='110' y='52' fill='var(--ok)'>output f₁</text><text x='110' y='88' fill='var(--ok)'>output f₂</text><text x='260' y='122'>a 2×3 Jacobian: 2 outputs, 3 inputs</text></g>
+</svg>
+</figure>
+
+<div class='wide'><table class='s'><tr><th>Shape (m outputs, n inputs)</th><th>Name / meaning</th><th>Example</th></tr><tr><td>1 × n</td><td>row = gradient</td><td>a loss, a height, a price</td></tr><tr><td>m × 1</td><td>column = velocity vector</td><td>a path in space</td></tr><tr><td>n × n (square)</td><td>det, inverse, eigenvalues all make sense</td><td>coordinate changes, flows</td></tr><tr><td>m &gt; n (tall)</td><td>image is a thin surface in a bigger space</td><td>(x,y) ↦ (x, y, x²+y²)</td></tr><tr><td>m &lt; n (wide)</td><td>information is lost; many inputs give the same output</td><td>a neural net’s loss on millions of weights</td></tr></table></div>
+
+<h3>Reading the entries, and a warning about units</h3>
+<p>A large entry means the output reacts strongly to that input; a small one means it hardly reacts. In machine learning this is called <i>sensitivity</i> or <i>feature influence</i>. But compare with care: “$200 per square foot” and “$12,000 per bedroom” are in different units, so the bigger number does not automatically mean the more important feature. Rescale the inputs first (for example, measure each in standard deviations) before ranking them.</p>
+
+<h2 id="s3">3. Examples, from easy to rich</h2>
+<div class="ex"><b>Ex 1 · Two in, two out</b><br>f(x,y) = (x²y, 5x + sin y).<br>
+<b>Row 1</b> (differentiate x²y): ∂/∂x = 2xy, ∂/∂y = x².<br>
+<b>Row 2</b> (differentiate 5x + sin y): ∂/∂x = 5, ∂/∂y = cos y.<br>
+So J(x,y) = <m>2xy,x²;5,cos y</m>. At (1,0): J = <m>0,1;5,1</m>.<br>
+<b>Reading it.</b> Column 1 is (0, 5): nudging x at (1,0) does not move the first output at all (to first order) but moves the second output five times as fast. Column 2 is (1, 1): nudging y moves both outputs at rate 1.<br>
+<b>Check the prediction.</b> f(1,0) = (0, 5). With h = (0.01, 0.02), J·h = (0.02, 0.05 + 0.02) = (0.02, 0.07). Prediction (0.02, 5.07). True f(1.01, 0.02) = (1.0201·0.02, 5.05 + 0.019999) = (0.0204, 5.0699). ✓</div>
+
+<div class="ex"><b>Ex 2 · Linear map</b><br>f(x,y) = (3x+y, 2x−4y). Row 1: (3, 1). Row 2: (2, −4). So J = <m>3,1;2,−4</m> everywhere; det = 3(−4) − 1(2) = −14.<br>
+For a linear map the Jacobian is the matrix itself, and f(a+h) = f(a) + J h is <b>exact</b>, for every h, not just small ones. That is why linear maps are the model case, and why Section 4c is devoted to them.</div>
+
+<div class="ex"><b>Ex 3 · Polar coordinates</b><br>(r,θ) ↦ (x,y) = (r cos θ, r sin θ).<br>
+Row 1: ∂x/∂r = cos θ, ∂x/∂θ = −r sin θ. Row 2: ∂y/∂r = sin θ, ∂y/∂θ = r cos θ.<br>
+J = <m>cos θ,−r sin θ;sin θ,r cos θ</m>, det = r(cos²θ + sin²θ) = <b>r</b>.<br>
+<b>Reading it.</b> Column 1 = (cos θ, sin θ) is a unit vector pointing radially outward. Column 2 = (−r sin θ, r cos θ) is perpendicular to it with length r: increasing θ by dθ moves you an <i>arc length</i> r dθ. So a rectangle dr × dθ becomes a patch of area r dr dθ. At r = 0 the determinant vanishes: the whole line θ ∈ [0,2π) is squashed into the origin.</div>
+
+<figure>
+<svg viewBox="0 0 460 150" width="100%" style="max-width:520px;color:var(--fg)" role="img" aria-label="Rectangular grid maps to polar grid">
+<g stroke="currentColor" stroke-width=".6" fill="none"><rect x="20" y="20" width="100" height="100"/><path d="M45 20V120M70 20V120M95 20V120M20 45H120M20 70H120M20 95H120"/></g>
+<text x="22" y="140" font-size="11" fill="currentColor">(r, θ) grid: equal squares</text><text x="145" y="75" font-size="22" fill="currentColor">→</text>
+<g stroke="var(--ac)" stroke-width=".8" fill="none"><path d="M305 130A25 25 0 0 0 280 105M330 130A50 50 0 0 0 280 80M355 130A75 75 0 0 0 280 55M380 130A100 100 0 0 0 280 30"/><path d="M280 130L380 130M280 130L366.6 80M280 130L330 43.4M280 130L280 30"/></g>
+<text x="215" y="148" font-size="11" fill="currentColor">(x, y): squares become curved patches, bigger far out</text>
+</svg>
+</figure>
+
+<div class="ex"><b>Ex 4 · Three in, three out</b><br>f(x,y,z) = (xy, yz, zx). Row 1: (y, x, 0). Row 2: (0, z, y). Row 3: (z, 0, x). So J = <m>y,x,0;0,z,y;z,0,x</m>.<br>
+Expand along the first row: det = y·det<m>z,y;0,x</m> − x·det<m>0,y;z,x</m> + 0 = y(zx) − x(−yz) = <b>2xyz</b>. The map is locally invertible everywhere except on the three coordinate planes.</div>
+
+<div class="ex"><b>Ex 5 · Spherical coordinates</b><br>(ρ,φ,θ) ↦ (x,y,z) = (ρ sin φ cos θ, ρ sin φ sin θ, ρ cos φ). The three rows are the gradients of x, y, z:<br>
+J = <m>sinφcosθ,ρcosφcosθ,−ρsinφsinθ;sinφsinθ,ρcosφsinθ,ρsinφcosθ;cosφ,−ρsinφ,0</m>, det = <b>ρ² sin φ</b> — the factor in every triple integral in spherical coordinates. It vanishes at the centre (ρ = 0) and at the poles (φ = 0 or π), where longitude is meaningless.</div>
+
+<div class="ex"><b>Ex 6 · One output (a hill)</b><br>f(x,y) = x² + 3xy. J is a single row: <m>2x+3y,3x</m>. At (1,2): (8, 3). A 1×n Jacobian is the gradient written as a row: never invertible, no determinant, but it has a direction — where the hill climbs fastest.</div>
+
+<div class="ex"><b>Ex 7 · One input (a curve)</b><br>γ(t) = (cos t, sin t, t). J is a single column <m>−sin t;cos t;1</m>: the velocity vector of a particle spiralling up a helix. At t = 0 it is (0, 1, 1), of length √2 (the speed).</div>
+
+<div class="ex"><b>Ex 8 · Complex squaring</b><br>z ↦ z² with z = x+iy is (x,y) ↦ (x²−y², 2xy). Row 1: (2x, −2y). Row 2: (2y, 2x). J = <m>2x,−2y;2y,2x</m>, det = 4x² + 4y² = 4|z|².<br>
+<b>Note the pattern:</b> the matrix has the shape <m>p,−q;q,p</m>, which is always a <i>scaled rotation</i>: every direction is rotated by the same angle and scaled by the same factor √(p²+q²) = 2|z|. These are the Cauchy–Riemann equations in disguise, and they are why complex maps are angle-preserving wherever the derivative is nonzero.</div>
+
+<h2 id="s4">4. What the Jacobian does: linear approximation</h2>
+<div class="key"><b>Key formula</b><br>f(a + h) ≈ f(a) + J(a)·h for small h.<br>Read it as: the output change is the Jacobian acting on the input change.</div>
+<div class="ex"><b>Ex 9 · Estimating</b><br>Take f(x,y) = (x²−y², 2xy) at a = (1,1).<br>
+<b>Base value:</b> f(1,1) = (0, 2). <b>Jacobian:</b> J = <m>2,−2;2,2</m>.<br>
+<b>Nudge:</b> h = (0.1, −0.1). Then J·h = (0.2+0.2, 0.2−0.2) = (0.4, 0). <b>Prediction:</b> (0.4, 2.0).<br>
+<b>Truth:</b> f(1.1, 0.9) = (0.40, 1.98). The error is second order in h.<br>
+<b>Bonus check:</b> det J = 8, so tiny shapes near (1,1) are magnified eightfold in area — matching 4|z|² = 8 at z = 1+i.</div>
+
+<figure>
+<svg viewBox="0 0 470 170" width="100%" style="max-width:540px;color:var(--fg)" role="img" aria-label="A small square, its curved image, and the parallelogram prediction">
+<g fill="none" stroke="currentColor" stroke-width=".7"><rect x="30" y="40" width="90" height="90"/><path d="M60 40V130M90 40V130M30 70H120M30 100H120"/></g>
+<text x="26" y="152" font-size="11" fill="currentColor">input patch (grid, side h)</text>
+<text x="150" y="90" font-size="20" fill="currentColor">→</text>
+<path d="M210 130 Q250 128 285 110 Q320 92 340 55" fill="none" stroke="var(--ac)" stroke-width="2"/>
+<path d="M210 130 Q245 120 270 96 Q295 72 300 40" fill="none" stroke="var(--ac)" stroke-width="2"/>
+<path d="M340 55 Q330 75 300 40" fill="none" stroke="var(--ac)" stroke-width="2" stroke-dasharray="3"/>
+<path d="M210 130 L290 118 L320 60 L240 72 Z" fill="none" stroke="var(--ok)" stroke-width="1.6" stroke-dasharray="4 3"/>
+<text x="350" y="60" font-size="11" fill="var(--ac)">true image (curved)</text>
+<text x="350" y="78" font-size="11" fill="var(--ok)">J·h (straight, dashed)</text>
+<text x="350" y="96" font-size="11" fill="currentColor">they agree near the corner</text>
+</svg>
+</figure>
+
+<h3>Geometry: det J is a local “zoom factor”</h3>
+<p>The linear map h ↦ Jh sends a tiny square to a tiny parallelogram. Its area is |det J| times the square’s area; a negative determinant means the picture is flipped.</p>
+<div class="ex"><b>Ex 10</b><br>Polar: det = r, so a box dr × dθ becomes a patch of area r dr dθ. For Ex 8 at (1,1), det = 8: tiny shapes grow 8 times in area.</div>
+<div class='pf'><b>Proof that |ad − bc| is the area.</b> The parallelogram spanned by (a,c) and (b,d) sits inside the rectangle of width a+b and height c+d (all entries positive). Cut away the six outer pieces: two triangles of area ½ac, two of area ½bd, and two rectangles of area bc. Then area = (a+b)(c+d) − ac − bd − 2bc = <b>ad − bc</b>. ■</div>
+
+<figure>
+<svg viewBox='0 0 460 150' width='100%' style='max-width:520px;color:var(--fg)' role='img' aria-label='Area of a parallelogram'>
+<rect x='40' y='40' width='120' height='90' fill='none' stroke='currentColor'/>
+<path d='M40 130L130 100L160 40L70 70Z' fill='var(--ac)' fill-opacity='.45' stroke='var(--ac)'/>
+<path d='M40 130L130 130L130 100Z' fill='var(--ok)' fill-opacity='.35'/><path d='M130 100H160V130H130Z' fill='var(--wn)' fill-opacity='.4'/>
+<path d='M130 100L160 100L160 40Z' fill='var(--ok)' fill-opacity='.35'/><path d='M40 130L40 70L70 70Z' fill='var(--ok)' fill-opacity='.35'/>
+<path d='M40 70H70V40H40Z' fill='var(--wn)' fill-opacity='.4'/><path d='M70 70L70 40L160 40Z' fill='var(--ok)' fill-opacity='.35'/>
+<g font-size='11' fill='currentColor'><text x='85' y='108'>area ad−bc</text><text x='200' y='60'>rectangle (a+b)(c+d), minus</text><text x='200' y='78'>green triangles: ½ac, ½ac, ½bd, ½bd</text><text x='200' y='96'>orange rectangles: bc, bc</text><text x='200' y='114'>here a=3, c=1, b=1, d=2: area = 6−1 = 5</text></g>
+</svg>
+</figure>
+
+<div class='q'><b>Pause.</b> If det J(a) = 2 and a tiny input patch has area 0.01, what is the area of its image?<details><summary>Answer</summary>About 0.02. If det J(a) = −2 the area is still 0.02, but the patch is drawn mirror-image.</details></div>
+<p><b>Chain rule:</b> J<sub>g∘f</sub> = J<sub>g</sub>·J<sub>f</sub>. Zooms multiply and matrices multiply.</p>
+
+<figure>
+<svg viewBox="0 0 460 150" width="100%" style="max-width:520px;color:var(--fg)" role="img" aria-label="Unit square becomes a parallelogram">
+<path d="M30 120 H90 V60 H30Z" fill="none" stroke="currentColor"/><text x="22" y="140" font-size="11" fill="currentColor">unit square, area 1</text>
+<text x="125" y="95" font-size="22" fill="currentColor">→</text>
+<path d="M240 120 L360 120 L390 60 L270 60Z" fill="var(--bx)" stroke="var(--ac)" stroke-width="2"/>
+<text x="230" y="140" font-size="11" fill="currentColor">image under J = [[2,1],[0,1]]: area det J = 2</text>
+<text x="300" y="112" font-size="10" fill="var(--ac)">col 1 = (2,0)</text><text x="362" y="85" font-size="10" fill="var(--ac)">col 2 = (1,1)</text>
+</svg>
+<figcaption>Columns of J are where the unit steps in each input direction go.</figcaption>
+</figure>
+
+<div class="ex"><b>Ex 9c · Chain rule, checked</b><br>f(x,y) = (xy, x−y), g(u,v) = u² + v. J<sub>g</sub> = <m>2u,1</m> at u = xy, i.e. <m>2xy,1</m>; J<sub>f</sub> = <m>y,x;1,−1</m>. Product = <m>2xy²+1,2x²y−1</m>. Direct: g∘f = x²y² + x − y has gradient (2xy²+1, 2x²y−1). ✓</div>
+
+<h3>4b. Computing a Jacobian on a computer</h3>
+<p>When the formula is unknown or messy, approximate each column numerically: nudge <b>one</b> input by a tiny h and see how the whole output vector moves.</p>
+<pre>import numpy as np
+
+def jacobian(f, x, h=1e-6):
+    x = np.asarray(x, float)
+    fx = np.asarray(f(x), float)
+    J = np.zeros((fx.size, x.size))        # rows = outputs, columns = inputs
+    for j in range(x.size):
+        xp = x.copy(); xp[j] += h          # nudge only input j
+        J[:, j] = (np.asarray(f(xp), float) - fx) / h
+    return J
+
+price = lambda p: np.array([250000 + 200*(p[0]-1500) + 12000*(p[1]-3)])
+print(jacobian(price, [1500, 3]))          # about [[200. 12000.]]  (a 1x2 row)
+
+f = lambda p: np.array([p[0] + 2*p[1], 3*p[0] - p[1]])
+J = jacobian(f, [1.0, 1.0])
+print(J, np.linalg.det(J))                 # about [[1 2],[3 -1]] and -7.0</pre>
+<ul class="tight"><li>One row per output, one column per input: the house model gives 1×2, not 2×1.</li><li>Nudge one input at a time from the same base point.</li><li>A determinant needs a square matrix: the 1×2 house Jacobian has none.</li><li>In practice use automatic differentiation (<code>jax.jacobian</code>, <code>torch.autograd.functional.jacobian</code>): exact, no h, and it is the machinery behind Section 12.</li></ul>
+
+<h2 id="s4c">4c. Case study: the linear map (x,y) ↦ (ax+by, cx+dy), completely</h2>
+<p>Everything above is easiest to <i>see</i> for a linear map, because there the Jacobian <i>is</i> the map. So take the general 2×2 linear map and look at it from every side. This one example contains the whole geometry of the Jacobian: what lines do, what shapes do, what det ≠ 0 means, and what det = 0 means.</p>
+
+<p style="text-align:center">f(x,y) = (ax + by, cx + dy), &nbsp;&nbsp; J = <m>a,b;c,d</m> &nbsp; (the same at every point), &nbsp;&nbsp; det J = ad − bc.</p>
+
+<div class="key"><b>Five facts that hold for every linear map</b>
+<ol class="steps" style="margin:.4em 0">
+<li><b>The origin is fixed:</b> f(0,0) = (0,0).</li>
+<li><b>Lines go to lines</b> (or to a single point). Along the line p + t d, the image is f(p) + t·(Jd): same parameter, constant speed. If Jd = 0 the whole line collapses to the point f(p).</li>
+<li><b>Parallel lines go to parallel lines</b>, because the image direction Jd depends only on the direction d.</li>
+<li><b>The unit square goes to the parallelogram spanned by the columns</b> (a,c) and (b,d). Its area is |det J|.</li>
+<li><b>Every area is multiplied by |det J|</b>, and every orientation is reversed if det J &lt; 0.</li>
+</ol></div>
+
+<h3>Lines: the exact rule, with a picture</h3>
+<p>Take a point p on the line and a direction d. Then f(p + t d) = f(p) + t·(Jd). So the image line passes through f(p) and has direction Jd. <b>The input direction d is sent to the output direction Jd.</b></p>
+
+<figure><div id="lm1"></div>
+<figcaption>Left: three lines through the origin with directions d₁ = (1, 0), d₂ = (1, 1), d₃ = (0, 1), plus the unit square. Right: their images under J = <m>2,1;1,1</m>. The line with direction d still has direction Jd; the square becomes a parallelogram. Parallels stay parallel.</figcaption>
+</figure>
+
+<h3>det J ≠ 0: the plane is bent but not broken</h3>
+<p>If ad − bc ≠ 0 the matrix is invertible, and the map is a <b>one-to-one</b> correspondence of the plane with itself. The grid of unit squares becomes a grid of congruent parallelograms, each of area |det J|.</p>
+
+<figure><div id="lm2"></div>
+<figcaption>Left: the ordinary grid. Right: the same grid under J = <m>2,1;1,1.5</m>, det = 2. Squares → parallelograms of area 2; the two families of parallel lines stay two families of parallel lines.</figcaption>
+</figure>
+
+<p><b>The inverse, explicitly.</b> Since det = ad − bc ≠ 0,</p>
+<p style="text-align:center">J⁻¹ = (1/(ad − bc)) <m>d,−b;−c,a</m>, &nbsp;&nbsp; so &nbsp; x = (du − bv)/(ad−bc), &nbsp; y = (−cu + av)/(ad−bc).</p>
+
+<h3>det J = 0: the plane is collapsed onto a line</h3>
+<p>If ad − bc = 0 the two rows of J are proportional. Then:</p>
+<ul class="tight">
+<li><b>The image is a single line through the origin</b>, in the direction of the first column (a,c).</li>
+<li><b>There is a direction squashed to nothing.</b> The vector (b, −a) is sent to (ab − ab, cb − da) = (0, 0). That line is the <b>kernel</b>.</li>
+<li><b>Every line parallel to the kernel maps to a single point</b> of the image line: the map is many-to-one.</li>
+<li><b>No inverse exists</b>, areas become 0, and the unit square becomes a segment.</li>
+</ul>
+
+<figure><div id="lm3"></div>
+<figcaption>Left: the grid, with the kernel line y = −x/2 in red. Right: the image of the <i>whole</i> plane under J = <m>1,2;2,4</m> (det = 0). Everything lands on the line v = 2u.</figcaption>
+</figure>
+
+<figure><div id="lm4"></div>
+<figcaption>The unit square under three different maps. Left: det = 2 — area doubled, orientation kept. Middle: det = −1 — area unchanged, mirrored. Right: det = 0 — the square collapses to a segment, area 0.</figcaption>
+</figure>
+
+<h3>Circles, disks, and why det is an area factor</h3>
+<p>A linear map turns a circle into an <b>ellipse</b>; its area is |det J| times the area of the circle. When det = 0 the ellipse degenerates into a segment travelled twice.</p>
+
+<figure><div id="lm5"></div>
+<figcaption>Left: the unit disk. Right: its image under J = <m>2,1;1,1.5</m>: an ellipse of area 2π. The axes of the ellipse are the directions of greatest and least stretching.</figcaption>
+</figure>
+
+<div class="key"><b>What the sign of the determinant means</b><br>
+det J &gt; 0: orientation kept (anticlockwise stays anticlockwise).<br>
+det J &lt; 0: orientation reversed (a mirror image).<br>
+det J = 0: orientation destroyed (the plane is flattened).</div>
+
+<figure><div id="lm6"></div>
+<figcaption>Left: for J = <m>1,2;2,4</m>, the kernel is the red line through (2, −1); the green line is parallel to it. Right: every point of the green line is sent to the <i>same single point</i> of the image line v = 2u.</figcaption>
+</figure>
+
+<h3>Worked problems, L1–L6</h3>
+
+<div class="ex"><b>L1 · A map with det = −7</b><br>f(x,y) = (x + 2y, 3x − y).<br>
+<b>Step 0 — the Jacobian.</b> Differentiate each output separately, freezing the other variable.
+Row 1: ∂/∂x(x+2y) = 1, ∂/∂y(x+2y) = 2. Row 2: ∂/∂x(3x−y) = 3, ∂/∂y(3x−y) = −1.
+So J = <m>1,2;3,−1</m> and det = (1)(−1) − (2)(3) = <b>−7</b>. It is the same matrix at every point, because the map is linear.<br><br>
+
+<b>(a) What happens to the unit square.</b> Send each corner through f:<br>
+A = (0,0) ↦ (0,0) = A′<br>
+B = (1,0) ↦ (1,3) = B′<br>
+C = (1,1) ↦ (3,2) = C′<br>
+D = (0,1) ↦ (2,−1) = D′<br>
+Straight edges go to straight edges (fact 2), so the image is the parallelogram A′B′C′D′. Check the sides: A′B′ = (1,3) and D′C′ = (3,2) − (2,−1) = (1,3) are equal; A′D′ = (2,−1) and B′C′ = (3,2) − (1,3) = (2,−1) are equal. ✓<br>
+<b>Area:</b> |det J| = 7. Check with base × height: |A′B′| = √10, and the perpendicular distance from D′ to the line A′B′ is |det|/|A′B′| = 7/√10; their product is 7. ✓<br>
+<b>Orientation:</b> the input order A→B→C→D is anticlockwise. The output order A′→B′→C′→D′ is clockwise (the signed area is −7). So f magnifies areas sevenfold <i>and</i> mirrors them: a “stretch plus flip”.<br><br>
+
+<b>(b) What happens to the unit disk.</b> A linear map sends a circle to an ellipse. Because det ≠ 0 the ellipse is genuine (not a segment). Its area is |det|·π = <b>7π</b>.<br><br>
+
+<b>(c) The inverse.</b> Since det ≠ 0,<br>
+J⁻¹ = (1/det)<m>d,−b;−c,a</m> = (−1/7)<m>−1,−2;−3,1</m> = <m>1/7,2/7;3/7,−1/7</m>.<br>
+Check: J·J⁻¹ = <m>1,2;3,−1</m>·<m>1/7,2/7;3/7,−1/7</m> = <m>1,0;0,1</m>. ✓<br>
+Meaning: to undo the map, x = (u+2v)/7, y = (3u−v)/7. A small output change δ = (δu, δv) needs the input change J⁻¹δ — for example δ = (0.7, 0) needs (0.1, 0.3).<br><br>
+
+<b>(d) A line goes to a line.</b> The general rule: if the input line is p + t d, the image is f(p) + t·(Jd). Because det ≠ 0, Jd ≠ 0 for every d ≠ 0, so <i>no</i> line collapses to a point.<br>
+Example: the line x + y = 1. Take p = (1,0) (on the line) and direction d = (−1,1).<br>
+Jd = (1·(−1) + 2·1, 3·(−1) + (−1)·1) = (1, −4), and f(p) = (1,3).<br>
+So the image is (1,3) + t(1,−4), i.e. u = 1+t, v = 3−4t, hence <b>v = 7 − 4u</b>.<br>
+Check with a second point: (0,1) ↦ (2,−1), and 7 − 4·2 = −1. ✓<br><br>
+
+<b>(e) A horizontal line.</b> y = 2: p = (0,2), d = (1,0), Jd = (1,3), f(p) = (2,4). Image: (2,4) + t(1,3), i.e. <b>v = 3u − 2</b>. Every horizontal input line becomes a line of slope 3.<br><br>
+
+<b>(f) A vertical line.</b> x = c: p = (c,0), d = (0,1), Jd = (2,−1), f(p) = (c,3c). Image: u = c + 2t, v = 3c − t, so <b>v = 3.5c − u/2</b>, slope −1/2. The whole family of vertical lines becomes a family of <i>parallel</i> lines of slope −1/2 — see the figure.<br><br>
+
+<b>(g) Summary.</b> Lines → lines; parallels → parallels; areas ×7; orientation flipped; nothing collapses. This is the generic case det ≠ 0.</div>
+
+<figure><div id="L1a"></div>
+<figcaption>L1(a): the unit square A B C D and its image A′B′C′D′ under J = <m>1,2;3,−1</m>. Areas are multiplied by 7 and the corner order is reversed (anticlockwise → clockwise). Both panels use the same scale (40 px per unit).</figcaption></figure>
+
+<figure><div id="L1d"></div>
+<figcaption>L1(d,f): vertical lines x = 0, 1, 2 (blue, orange, green) and their images, which are parallel lines of slope −1/2. Parallel input lines give parallel output lines because the image direction Jd = (2,−1) is the same for every vertical line.</figcaption></figure>
+
+<div class="ex"><b>L2 · Shear (det = 1): area preserved</b><br>f(x,y) = (x + y, y). J = <m>1,1;0,1</m>, det = 1.<br><br>
+<b>The grid.</b> A vertical line x = c maps to (c+y, y): u = c + v, v = y, so <b>u − v = c</b> — a line of slope 1. A horizontal line y = c maps to (x+c, c): still horizontal, v = c. So one grid family is untouched, the other is tilted: squares become parallelograms.<br><br>
+<b>The unit square.</b> Corners (0,0), (1,0), (1,1), (0,1) go to (0,0), (1,0), (2,1), (1,1). Parallelogram with base 1 and height 1: <b>area 1 = |det|</b>.<br><br>
+<b>The unit circle.</b> With x = u − v and y = v, the circle x² + y² = 1 becomes (u−v)² + v² = 1, i.e. u² − 2uv + 2v² = 1. That is a tilted ellipse of area π|det| = <b>π</b>: same area, different shape. Angles are not preserved.<br><br>
+<b>Repeating the shear.</b> J² = <m>1,2;0,1</m>, and in general J<sup>k</sup> = <m>1,k;0,1</m>: k shears slide the picture k times as far, and every intermediate map preserves area.<br><br>
+<b>Why it matters.</b> This is the “sliding deck of cards” map. It is also the standard warning about eigenvalues: both eigenvalues are 1, yet (0,1) ↦ (k,1) is stretched enormously. Eigenvalues describe repeated action; a single step is read off the columns.</div>
+
+<figure><div id="L2"></div>
+<figcaption>L2: the shear (x,y) ↦ (x+y, y). Vertical lines become slope-1 lines, horizontal lines stay horizontal, and the unit circle becomes an ellipse of the same area π. Both panels use the same scale (28 px per unit).</figcaption></figure>
+
+<div class="ex"><b>L3 · Rotation (det = 1): nothing is distorted</b><br>f(x,y) = (x cos θ − y sin θ, x sin θ + y cos θ). J = <m>cosθ,−sinθ;sinθ,cosθ</m>, det = cos²θ + sin²θ = <b>1</b>.<br><br>
+<b>What is preserved.</b> The columns are orthonormal, so JᵀJ = I. For any vector v, |Jv|² = vᵀJᵀJv = |v|²: lengths are preserved. Angles too, since (Ju)·(Jv) = u·v. Areas are preserved because |det| = 1, and orientation because det = +1. Circles stay circles, squares stay congruent squares (rotated), and the grid stays a square grid.<br><br>
+<b>Composition.</b> Two rotations compose to a rotation by the sum of the angles, and 1·1 = 1 — the cleanest illustration of det(J<sub>g</sub>J<sub>f</sub>) = det J<sub>g</sub> · det J<sub>f</sub>.<br><br>
+<b>Eigenvalues.</b> For θ not a multiple of π, they are e<sup>±iθ</sup>: complex, so no real direction is merely stretched. That is exactly why the picture turns instead of stretching. (Careful: the reflection <m>−1,0;0,1</m> also has eigenvalues ±1 on the axes, but det = −1: it flips orientation. Rotation never does.)</div>
+
+<div class="ex"><b>L4 · A genuine collapse (det = 0)</b><br>f(x,y) = (x + 2y, 2x + 4y). J = <m>1,2;2,4</m>, det = 4 − 4 = 0. Row 2 = 2 × row 1.<br><br>
+<b>Kernel.</b> Solve J<m>x;y</m> = <m>0;0</m>: the single equation x + 2y = 0. Its solutions form the line through (2,−1). Every point (2t, −t) maps to (0,0). This is the direction squashed to nothing — the geometric meaning of det = 0.<br><br>
+<b>Image.</b> Every output satisfies v = 2u, because v = 2(x+2y) = 2u. So the image of the <i>whole plane</i> is the line v = 2u, in the direction (1,2) — the first column of J.<br><br>
+<b>The unit square.</b> (0,0) ↦ (0,0); (1,0) ↦ (1,2); (1,1) ↦ (3,6); (0,1) ↦ (2,4). All four lie on v = 2u: the square is flattened to the segment from (0,0) to (3,6), of length 3√5, with <b>area 0</b>. Going round the square anticlockwise, the image runs out to (3,6) and back, so the segment is covered twice.<br><br>
+<b>Many-to-one.</b> The point (3,6) is hit by every (x,y) with x + 2y = 3 — a whole line of preimages. The point (0,0) is hit by the kernel line. So f has no inverse; the best we can do is say which line maps where.<br><br>
+<b>Why it factors.</b> Write f = g∘h with h(x,y) = x + 2y (a scalar) and g(t) = (t, 2t). The first map flattens the plane onto a line of numbers; the second embeds that line in the plane. A rank-1 map is always “project to one number, then send that number along a direction”.<br><br>
+<b>Matrix form.</b> J = <m>1;2</m>·<m>1,2</m> = w nᵀ with w = (1,2) and n = (1,2). The image is the line along w; the kernel is the line perpendicular to n, i.e. along (2,−1). This is the shape of <i>every</i> rank-1 2×2 matrix.</div>
+
+<figure><div id="L4"></div>
+<figcaption>L4: the plane collapses onto the line v = 2u. Left: the grid with the kernel x + 2y = 0 in red, and the parallel line x + 2y = 2 in green with three marked points. Right (zoomed out): the red kernel maps to the origin; all three green points map to the <i>same</i> point (2,4).</figcaption></figure>
+
+<div class="ex"><b>L5 · Two more collapses</b><br>
+<b>(i) Projection onto the x-axis:</b> f(x,y) = (x, 0). J = <m>1,0;0,0</m>, det = 0.<br>
+• Image: the x-axis (every output has second coordinate 0).<br>
+• Kernel: the y-axis (every (0,y) maps to (0,0)).<br>
+• A vertical line x = c collapses to the single point (c,0); a horizontal line y = c maps onto the <i>whole</i> x-axis.<br>
+• Idempotent: applying it twice is the same as once, P² = P, equivalently J² = J. It is “forget the y-coordinate”.<br><br>
+<b>(ii) The zero map:</b> f(x,y) = (0,0). J = <m>0,0;0,0</m>, det = 0.<br>
+• Image: the single point (0,0). Kernel: the whole plane. Rank 0: everything collapses at once.<br><br>
+These are the extremes; L4 is the intermediate rank-1 case, where the collapse is along one direction only.</div>
+
+<figure><div id="L5"></div>
+<figcaption>L5: left, the input grid with vertical lines highlighted. Middle, projection (x,y) ↦ (x,0): each vertical line collapses to one point of the x-axis; each horizontal line is spread over the whole x-axis. Right, the zero map: everything goes to the origin.</figcaption></figure>
+
+<div class="ex"><b>L6 · The general case, in symbols</b><br>For f(x,y) = (ax+by, cx+dy), J = <m>a,b;c,d</m>, det = ad − bc.<br><br>
+<b>det ≠ 0 (rank 2).</b> J is invertible; f is a bijection of the plane; lines → lines; circles → ellipses; every area ×|det|; orientation kept if det &gt; 0, flipped if det &lt; 0. The inverse is J⁻¹ = (1/det)<m>d,−b;−c,a</m>. The columns (a,c) and (b,d) are independent and are the images of the unit basis vectors.<br><br>
+<b>det = 0 (rank 0 or 1).</b><br>
+• If J = 0, everything maps to the origin.<br>
+• Otherwise the rows are proportional and the columns are proportional. Write J = w nᵀ with nonzero vectors w = (a,c) and n = (n₁,n₂). Then the image is the line through the origin in direction w; the kernel is the line through the origin perpendicular to n, i.e. in direction (n₂,−n₁); every line parallel to the kernel maps to a single point of the image line; every area becomes 0; f is many-to-one and has no inverse.<br>
+• Special case a = b = 0: the image is the line in direction (c,d) and the kernel is the x-axis.<br><br>
+<b>The test in one sentence.</b> det J ≠ 0 exactly when the two columns are independent, i.e. when the unit square’s image is a genuine parallelogram with nonzero area.<br><br>
+<b>Reading a matrix by its columns.</b> Column 1 is where (1,0) goes; column 2 is where (0,1) goes. If the columns are independent the parallelogram they span has area |det|; if they are parallel it has area 0 and the image collapses onto their common line. That single sentence is the whole of this section.</div>
+
+<div class="wide"><table class="s">
+<tr><th>det J</th><th>rank</th><th>image</th><th>kernel</th><th>one-to-one?</th><th>example</th></tr>
+<tr><td>≠ 0</td><td>2</td><td>the whole plane</td><td>{0}</td><td>yes</td><td>rotation, shear, stretch</td></tr>
+<tr><td>0, J ≠ 0</td><td>1</td><td>a line</td><td>a line</td><td>no</td><td>L4, projection</td></tr>
+<tr><td>0, J = 0</td><td>0</td><td>{0}</td><td>the whole plane</td><td>no</td><td>the zero map

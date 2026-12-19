@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>From Riemann Sums to Stokes' Theorem: An Interactive Guide to Integration</title>
+<script>
+  window.MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']]
+    },
+    svg: { fontCache: 'global' }
+  };
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-alt: #f1f5f9;
+    --primary: #1e3a8a;
+    --primary-light: #3b82f6;
+    --accent: #0d9488;
+    --accent-warm: #d97706;
+    --danger: #dc2626;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --border: #e2e8f0;
+    --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+  }
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 58%, #0d9488 100%);
+    color: white;
+    padding: 3.4rem 1.5rem 2.9rem;
+    text-align: center;
+  }
+  header .badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.16);
+    padding: 0.35rem 0.9rem;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+  header h1 {
+    margin: 0 auto 0.8rem;
+    max-width: 860px;
+    font-size: clamp(1.8rem, 3.6vw, 2.7rem);
+    line-height: 1.2;
+  }
+  header p {
+    max-width: 720px;
+    margin: 0 auto;
+    color: #cbd5e1;
+    font-size: 1.06rem;
+  }
+  nav.toc {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 0.65rem 1rem;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  nav.toc a {
+    text-decoration: none;
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 0.86rem;
+    padding: 0.38rem 0.8rem;
+    border-radius: 8px;
+    transition: all 0.2s;
+  }
+  nav.toc a:hover {
+    background: var(--surface-alt);
+    color: var(--primary);
+  }
+  main {
+    max-width: 1060px;
+    margin: 2rem auto 4rem;
+    padding: 0 1.25rem;
+  }
+  section.act {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2.1rem;
+    margin-bottom: 2.1rem;
+    box-shadow: var(--shadow);
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+  .act-label {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    background: #ccfbf1;
+    padding: 0.25rem 0.7rem;
+    border-radius: 6px;
+    margin-bottom: 0.5rem;
+  }
+  h2 {
+    margin-top: 0.2rem;
+    color: var(--primary);
+    font-size: 1.6rem;
+    border-bottom: 2px solid var(--surface-alt);
+    padding-bottom: 0.45rem;
+  }
+  h3 {
+    color: #1e293b;
+    margin-top: 1.5rem;
+    font-size: 1.2rem;
+  }
+  .callout {
+    background: #eff6ff;
+    border-left: 4px solid var(--primary-light);
+    padding: 1rem 1.2rem;
+    border-radius: 0 10px 10px 0;
+    margin: 1.2rem 0;
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+  .callout.warn {
+    background: #fffbeb;
+    border-left-color: var(--accent-warm);
+  }
+  .callout.success {
+    background: #f0fdfa;
+    border-left-color: var(--accent);
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 1.2rem;
+    margin: 1.2rem 0;
+  }
+  .card {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.15rem 1.25rem;
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+  .card h4 { margin-top: 0; color: var(--primary); }
+
+  /* Prevent horizontal overflow on MathJax equations and tables */
+  mjx-container[display="true"] {
+    overflow-x: auto;
+    overflow-y: hidden;
+    max-width: 100%;
+    padding: 0.25rem 0;
+  }
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    margin: 1.2rem 0;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.93rem;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 0.7rem 0.85rem;
+    text-align: left;
+  }
+  th { background: var(--primary); color: white; }
+  tr:nth-child(even) td { background: #f8fafc; }
+
+  /* Interactive Labs */
+  .lab-box {
+    background: #0f172a;
+    color: #f8fafc;
+    border-radius: 14px;
+    padding: 1.4rem;
+    margin: 1.5rem 0;
+  }
+  .lab-box h3 { color: #38bdf8; margin-top: 0; }
+  .lab-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 1.3rem;
+    align-items: center;
+  }
+  @media (max-width: 820px) {
+    .lab-grid { grid-template-columns: 1fr; }
+    section.act { padding: 1.4rem; }
+  }
+  canvas {
+    width: 100%;
+    max-width: 480px;
+    height: auto;
+    background: #1e293b;
+    border-radius: 12px;
+    border: 1px solid #334155;
+    display: block;
+    margin: 0 auto;
+  }
+  .controls {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    font-size: 0.9rem;
+    min-width: 0;
+  }
+  .control-row {
+    background: #1e293b;
+    padding: 0.75rem 0.95rem;
+    border-radius: 10px;
+    border: 1px solid #334155;
+  }
+  .control-row label {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 600;
+    margin-bottom: 0.35rem;
+    color: #e2e8f0;
+  }
+  input[type="range"] { width: 100%; accent-color: #38bdf8; }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+  button.btn {
+    background: var(--primary-light);
+    color: white;
+    border: none;
+    padding: 0.5rem 0.9rem;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.84rem;
+    transition: background 0.2s;
+  }
+  button.btn:hover { background: #2563eb; }
+  button.btn.secondary { background: #334155; }
+  button.btn.secondary:hover { background: #475569; }
+  button.btn.active-toggle { background: #0d9488; }
+  .readout {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    background: #020617;
+    padding: 0.8rem;
+    border-radius: 8px;
+    font-size: 0.84rem;
+    line-height: 1.55;
+    color: #a5f3fc;
+  }
+
+  /* SAQs */
+  .saq-card {
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 1.2rem;
+    margin: 1.1rem 0;
+    background: #fdfdfd;
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+  .saq-header {
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 0.55rem;
+  }
+  .saq-options { display: flex; flex-direction: column; gap: 0.4rem; margin: 0.7rem 0; }
+  .saq-option {
+    padding: 0.55rem 0.85rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: white;
+    cursor: pointer;
+    text-align: left;
+    font-size: 0.92rem;
+  }
+  .saq-option:hover { background: #f1f5f9; }
+  .saq-option.correct { background: #dcfce7; border-color: #16a34a; color: #14532d; font-weight: 600; }
+  .saq-option.wrong { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+  .sol-btn {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 0.48rem 0.95rem;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 0.4rem;
+  }
+  .sol-btn:hover { background: #0f766e; }
+  .sol-box {
+    display: none;
+    margin-top: 0.85rem;
+    padding: 0.95rem;
+    background: #f0fdfa;
+    border-left: 4px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+  }
+
+  /* Tabs */
+  .tab-bar { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+  .tab-btn {
+    padding: 0.55rem 1rem;
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--text-muted);
+  }
+  .tab-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Flashcards */
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+  .flashcard { perspective: 1000px; height: 170px; cursor: pointer; }
+  .flashcard-inner {
+    position: relative; width: 100%; height: 100%;
+    transition: transform 0.55s; transform-style: preserve-3d;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute; width: 100%; height: 100%; backface-visibility: hidden;
+    border-radius: 12px; padding: 1rem; display: flex; flex-direction: column;
+    justify-content: center; align-items: center; text-align: center;
+    border: 1px solid var(--border); box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+  }
+  .fc-front { background: linear-gradient(145deg, #ffffff, #eff6ff); font-weight: 700; color: var(--primary); }
+  .fc-back { background: #1e3a8a; color: white; transform: rotateY(180deg); font-size: 0.89rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="badge">Vector Calculus &amp; Differential Forms • Interactive Guide</div>
+  <h1>From Riemann Sums to Stokes' Theorem</h1>
+  <p>A unified, interactive journey through definite integrals, line integrals, double and triple integrals, surface integrals, Jacobians, and the generalized Stokes' Theorem.</p>
+</header>
+
+<nav class="toc">
+  <a href="#sec1">1. Definite Integrals</a>
+  <a href="#sec2">2. Line Integrals</a>
+  <a href="#sec3">3. Double Integrals &amp; Green</a>
+  <a href="#sec4">4. Surface Integrals &amp; Stokes</a>
+  <a href="#sec5">5. Triple &amp; Multiple Integrals</a>
+  <a href="#sec6">6. Differential Forms</a>
+  <a href="#sec7">7. SAQs &amp; Flashcards</a>
+</nav>
+
+<main>
+
+<!-- ==================== SECTION 1: DEFINITE INTEGRALS ==================== -->
+<section class="act" id="sec1">
+  <span class="act-label">Part 1 • 1D Foundation</span>
+  <h2>1. Definite (Riemann) Integrals</h2>
+  <p>If $f:[\alpha,\beta]\to\mathbb{R}$ is piecewise-continuous on $[\alpha,\beta]$ and $[a,b]\subseteq[\alpha,\beta]$, the <strong>definite integral</strong> of $f$ along $[a,b]$ is defined as the limit of Riemann sums:</p>
+  $$\int_a^b f(x)\,dx = \lim_{\Delta x_k \to 0} \sum_{k=1}^{n} f(x_k)\,\Delta x_k$$
+  <p>Geometrically, we approximate the signed area under $f(x)$ with $n$ rectangles of width $\Delta x_k$. As $n \to \infty$ (and every $\Delta x_k \to 0$), the approximation error shrinks to zero.</p>
+
+  <!-- INTERACTIVE LAB 1: RIEMANN SUM -->
+  <div class="lab-box">
+    <h3>Interactive Lab 1: Riemann Sum Approximator</h3>
+    <p style="color:#cbd5e1; font-size:0.9rem; margin-top:-0.4rem;">Explore $f(x) = \sin(x) + 1.4$ on $[0, \pi]$. Increase the number of rectangles $n$ and switch between Left, Right, and Midpoint rules.</p>
+    <div class="lab-grid">
+      <canvas id="canvasRiemann" width="460" height="300"></canvas>
+      <div class="controls">
+        <div class="control-row">
+          <label><span>Number of Rectangles ($n$):</span><span id="nVal">8</span></label>
+          <input type="range" id="nSlider" min="1" max="80" value="8" step="1">
+        </div>
+        <div class="btn-group">
+          <button class="btn active-toggle" id="btnLeft" onclick="setRiemannMode('left')">Left Rule</button>
+          <button class="btn secondary" id="btnMid" onclick="setRiemannMode('mid')">Midpoint Rule</button>
+          <button class="btn secondary" id="btnRight" onclick="setRiemannMode('right')">Right Rule</button>
+        </div>
+        <div class="readout" id="readoutRiemann"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h4>Key Properties</h4>
+      <ol style="margin-bottom:0; padding-left:1.2rem;">
+        <li>$\int_a^b (C_1 f + C_2 g)\,dx = C_1 \int_a^b f\,dx + C_2 \int_a^b g\,dx$</li>
+        <li>$\int_a^b f\,dx + \int_b^c f\,dx = \int_a^c f\,dx$</li>
+        <li>$\int_b^a f\,dx = -\int_a^b f\,dx$</li>
+        <li>$\left|\int_a^b f(x)\,dx\right| \le \int_a^b |f(x)|\,dx$</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h4>FTC &amp; Substitution Rule</h4>
+      <p><strong>Fundamental Theorem of Calculus:</strong> For any differentiable $f$,</p>
+      $$\int_a^b f'(x)\,dx = f(b) - f(a)$$
+      <p><strong>Substitution Rule:</strong> For differentiable $\varphi:[a,b]\to I$ and piecewise-continuous $f:I\to\mathbb{R}$,</p>
+      $$\int_a^b f(\varphi(x))\varphi'(x)\,dx = \int_{\varphi(a)}^{\varphi(b)} f(u)\,du$$
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 2: LINE INTEGRALS ==================== -->
+<section class="act" id="sec2">
+  <span class="act-label">Part 2 • 1D Curves in ℝⁿ</span>
+  <h2>2. Line Integrals &amp; The Gradient Theorem</h2>
+  <p>Line integrals generalize definite integrals from an interval $[a,b]$ to a piecewise-smooth curve $C \subset \mathbb{R}^n$ parameterized by $\mathbf{r}:[a,b]\to C$. If $C$ is closed, we write $\oint_C$.</p>
+
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="openTab(event, 'li-tab1')">Scalar Fields</button>
+    <button class="tab-btn" onclick="openTab(event, 'li-tab2')">Differential 1-Forms</button>
+    <button class="tab-btn" onclick="openTab(event, 'li-tab3')">Vector Fields</button>
+  </div>
+
+  <div id="li-tab1" class="tab-panel active card">
+    <h4>Line Integral of a Scalar Field $f: \mathbb{R}^n \to \mathbb{R}$</h4>
+    <p>Using $\Delta s_k = \|\mathbf{x}_k - \mathbf{x}_{k-1}\| \approx \|\mathbf{r}'(t_k)\|\,\Delta t_k$:</p>
+    $$\begin{aligned}
+    \int_C f(\mathbf{x})\,ds &= \lim_{\Delta s_k \to 0} \sum_{k=1}^n f(\mathbf{x}_k)\,\Delta s_k \\
+    &= \int_a^b f(\mathbf{r}(t))\,\|\mathbf{r}'(t)\|\,dt
+    \end{aligned}$$
+    <ul>
+      <li><strong>2D:</strong> $\mathbf{r}(t) = x(t)\mathbf{i} + y(t)\mathbf{j} \implies \|\mathbf{r}'(t)\| = \sqrt{(x'(t))^2 + (y'(t))^2}$</li>
+      <li><strong>3D:</strong> $\mathbf{r}(t) = x(t)\mathbf{i} + y(t)\mathbf{j} + z(t)\mathbf{k} \implies \|\mathbf{r}'(t)\| = \sqrt{(x'(t))^2 + (y'(t))^2 + (z'(t))^2}$</li>
+    </ul>
+  </div>
+
+  <div id="li-tab2" class="tab-panel card">
+    <h4>Line Integral of a Differential 1-Form</h4>
+    <p>For $\omega = \sum_{k=1}^n f_k(\mathbf{x})\,dx_k$ and parameterization $\mathbf{r}(t) = \sum_{k=1}^n x_k(t)\mathbf{e}_k$ with $dx_k = x_k'(t)\,dt$:</p>
+    $$\int_C \omega = \int_a^b \left(\sum_{k=1}^n f_k(\mathbf{r}(t))\,x_k'(t)\right) dt$$
+  </div>
+
+  <div id="li-tab3" class="tab-panel card">
+    <h4>Line Integral of a Vector Field $\mathbf{F}: \mathbb{R}^n \to \mathbb{R}^n$</h4>
+    <p>Using $\Delta \mathbf{x}_k \approx \mathbf{r}'(t_k)\,\Delta t_k$, this measures total work/circulation along $C$:</p>
+    $$\begin{aligned}
+    \int_C \mathbf{F}(\mathbf{x})\cdot d\mathbf{x} &= \lim_{\Delta \mathbf{x}_k \to 0} \sum_{k=1}^n \mathbf{F}(\mathbf{x}_k)\cdot \Delta \mathbf{x}_k \\
+    &= \int_a^b \mathbf{F}(\mathbf{r}(t))\cdot \mathbf{r}'(t)\,dt
+    \end{aligned}$$
+  </div>
+
+  <div class="callout success">
+    <strong>The Gradient Theorem (Fundamental Theorem for Line Integrals):</strong><br>
+    If $\mathbf{F}(\mathbf{x}) = \nabla f(\mathbf{x})$ is a <em>conservative</em> vector field and $C$ starts at $\mathbf{p}$ and ends at $\mathbf{q}$, then the integral is <strong>path-independent</strong>:
+    $$\int_C \mathbf{F}(\mathbf{x})\cdot d\mathbf{x} = f(\mathbf{q}) - f(\mathbf{p})$$
+  </div>
+
+  <!-- INTERACTIVE LAB 2: LINE INTEGRAL PATH INDEPENDENCE -->
+  <div class="lab-box">
+    <h3>Interactive Lab 2: Path Independence &amp; Conservative Fields</h3>
+    <p style="color:#cbd5e1; font-size:0.9rem; margin-top:-0.4rem;">Compare two paths from $\mathbf{p}=(-1,-1)$ to $\mathbf{q}=(1,1)$: a <strong>Straight Line</strong> and a <strong>Curved Arc</strong>. Toggle between a conservative field and a rotational (non-conservative) field!</p>
+    <div class="lab-grid">
+      <canvas id="canvasField" width="460" height="320"></canvas>
+      <div class="controls">
+        <div class="btn-group">
+          <button class="btn active-toggle" id="btnCons" onclick="setFieldMode('cons')">Conservative: ∇(½(x²+y²)) = ⟨x, y⟩</button>
+          <button class="btn secondary" id="btnRot" onclick="setFieldMode('rot')">Non-Conservative: ⟨−y, x⟩</button>
+        </div>
+        <div class="control-row">
+          <label><span>Curve Bend ($b$):</span><span id="bendVal">1.0</span></label>
+          <input type="range" id="bendSlider" min="-1.5" max="1.5" value="1.0" step="0.1">
+        </div>
+        <div class="readout" id="readoutField"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 3: DOUBLE INTEGRALS & GREEN ==================== -->
+<section class="act" id="sec3">
+  <span class="act-label">Part 3 • 2D Regions in ℝ²</span>
+  <h2>3. Double Integrals, Jacobians &amp; Green's Theorem</h2>
+  <p>Double integrals integrate $f(x,y)$ over a 2D region $\Omega \subseteq \mathbb{R}^2$:</p>
+  $$\iint_\Omega f(x,y)\,dA = \lim_{\Delta A_{(i,j)} \to 0} \sum_{i=1}^m \sum_{j=1}^n f(x_i, y_j)\,\Delta A_{(i,j)}$$
+
+  <div class="grid-2">
+    <div class="card">
+      <h4>Rectangular Regions (Fubini's Theorem)</h4>
+      <p>If $\Omega = [a,b]\times[c,d]$ and $\iint_\Omega |f|\,dA &lt; \infty$:</p>
+      $$\begin{aligned}
+      \iint_\Omega f(x,y)\,dA &= \int_c^d \!\left(\int_a^b f(x,y)\,dx\right) dy \\
+      &= \int_a^b \!\left(\int_c^d f(x,y)\,dy\right) dx
+      \end{aligned}$$
+      <p>If $f(x,y) = g(x)h(y)$, it factors as:</p>
+      $$\left(\int_a^b g(x)\,dx\right)\!\left(\int_c^d h(y)\,dy\right)$$
+    </div>
+    <div class="card">
+      <h4>General Regions (Type I &amp; Type II)</h4>
+      <p><strong>Type I</strong> ($x \in [a,b],\, y \in [g_1(x), g_2(x)]$):</p>
+      $$\iint_\Omega f\,dA = \int_a^b \!\left(\int_{g_1(x)}^{g_2(x)} f(x,y)\,dy\right) dx$$
+      <p><strong>Type II</strong> ($y \in [c,d],\, x \in [h_1(y), h_2(y)]$):</p>
+      $$\iint_\Omega f\,dA = \int_c^d \!\left(\int_{h_1(y)}^{h_2(y)} f(x,y)\,dx\right) dy$$
+    </div>
+  </div>
+
+  <h3>Change of Variables (Jacobian) &amp; Differential 2-Forms</h3>
+  <p>Under a transformation $(x,y) = (x(s,t), y(s,t))$ mapping $\Psi$ in the $st$-plane to $\Omega$ in the $xy$-plane, area scales by the <strong>absolute value</strong> of the Jacobian determinant:</p>
+  $$\begin{aligned}
+  \iint_\Omega f(x,y)\,dA &= \iint_\Psi f\bigl(x(s,t), y(s,t)\bigr)\,\left|\frac{\partial(x,y)}{\partial(s,t)}\right|\,dA^* \\[6pt]
+  \frac{\partial(x,y)}{\partial(s,t)} &= \det\begin{bmatrix} x_s & x_t \\ y_s & y_t \end{bmatrix} = x_s y_t - x_t y_s
+  \end{aligned}$$
+  <div class="callout">
+    <strong>Why this works via differential 2-forms (wedge product):</strong><br>
+    Substituting $dx = x_s\,ds + x_t\,dt$ and $dy = y_s\,ds + y_t\,dt$, and using $ds\wedge ds = dt\wedge dt = 0$ and $dt\wedge ds = -ds\wedge dt$:
+    $$\begin{aligned}
+    dx \wedge dy &= (x_s\,ds + x_t\,dt) \wedge (y_s\,ds + y_t\,dt) \\
+    &= (x_s y_t - x_t y_s)\,ds \wedge dt
+    \end{aligned}$$
+    <em>(For oriented forms, the sign of the Jacobian is kept; for unsigned area integrals, we take $|\det J|$.)</em>
+  </div>
+
+  <!-- INTERACTIVE LAB 3: JACOBIAN AREA DISTORTION -->
+  <div class="lab-box">
+    <h3>Interactive Lab 3: 2D Jacobian Area Scaling Explorer</h3>
+    <p style="color:#cbd5e1; font-size:0.9rem; margin-top:-0.4rem;">Transform the unit square $[0,1]\times[0,1]$ in the $st$-plane with $x = a s + b t$ and $y = c s + d t$. Watch how its area scales by $|\det J| = |ad - bc|$!</p>
+    <div class="lab-grid">
+      <canvas id="canvasJac" width="460" height="300"></canvas>
+      <div class="controls">
+        <div class="control-row">
+          <label><span>$a = \partial x/\partial s$:</span><span id="jaVal">1.5</span></label>
+          <input type="range" id="ja" min="-2" max="2.5" value="1.5" step="0.1">
+        </div>
+        <div class="control-row">
+          <label><span>$b = \partial x/\partial t$:</span><span id="jbVal">0.6</span></label>
+          <input type="range" id="jb" min="-2" max="2" value="0.6" step="0.1">
+        </div>
+        <div class="control-row">
+          <label><span>$c = \partial y/\partial s$:</span><span id="jcVal">0.3</span></label>
+          <input type="range" id="jc" min="-2" max="2" value="0.3" step="0.1">
+        </div>
+        <div class="control-row">
+          <label><span>$d = \partial y/\partial t$:</span><span id="jdVal">1.2</span></label>
+          <input type="range" id="jd" min="-2" max="2.5" value="1.2" step="0.1">
+        </div>
+        <div class="readout" id="readoutJac"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout success">
+    <strong>Green's Theorem:</strong> If $C \subset \mathbb{R}^2$ is a positively oriented, piecewise-smooth, simple closed curve bounding $D$, and $P, Q$ have continuous first-order partial derivatives on $D$:
+    $$\oint_C P(x,y)\,dx + Q(x,y)\,dy = \iint_D \left(\frac{\partial Q}{\partial x} - \frac{\partial P}{\partial y}\right) dA$$
+  </div>
+</section>
+
+<!-- ==================== SECTION 4: SURFACE INTEGRALS & STOKES ==================== -->
+<section class="act" id="sec4">
+  <span class="act-label">Part 4 • 2D Surfaces in ℝⁿ</span>
+  <h2>4. Surface Integrals &amp; Kelvin-Stokes Theorem</h2>
+  <p>For a surface $S \subset \mathbb{R}^n$ parameterized by $\mathbf{r}: T \to S$ (with $T \subset \mathbb{R}^2$):</p>
+  <ul>
+    <li><strong>Scalar Field (general $\mathbb{R}^n$):</strong>
+      $$\begin{aligned}
+      \iint_S f(\mathbf{x})\,dS = \iint_T &f(\mathbf{r}(s,t)) \\
+      &\cdot \sqrt{\|\mathbf{r}_s\|^2 \|\mathbf{r}_t\|^2 - (\mathbf{r}_s \cdot \mathbf{r}_t)^2}\,dA
+      \end{aligned}$$
+    </li>
+    <li><strong>Scalar Field in $\mathbb{R}^3$:</strong> By Lagrange's identity, that square root simplifies to $\|\mathbf{r}_s \times \mathbf{r}_t\|$:
+      $$\iint_S f(x,y,z)\,dS = \iint_T f(\mathbf{r}(s,t))\,\|\mathbf{r}_s \times \mathbf{r}_t\|\,dA$$
+    </li>
+    <li><strong>Differential 2-Form</strong> $\omega = \sum_{i&lt;j} f_{(i,j)}(\mathbf{x})\,dx_i \wedge dx_j$:
+      $$\iint_S \omega = \iint_T \left(\sum_{i&lt;j} f_{(i,j)}(\mathbf{r}(s,t))\,\frac{\partial(x_i,x_j)}{\partial(s,t)}\right) dA$$
+    </li>
+    <li><strong>Vector Field (Flux) in $\mathbb{R}^3$:</strong> The <em>unit</em> normal is $\mathbf{n} = \frac{\mathbf{r}_s \times \mathbf{r}_t}{\|\mathbf{r}_s \times \mathbf{r}_t\|}$, and multiplying by $dS = \|\mathbf{r}_s \times \mathbf{r}_t\|\,dA$ cancels the norm, giving $d\mathbf{S} = \mathbf{n}\,dS = (\mathbf{r}_s \times \mathbf{r}_t)\,dA$:
+      $$\iint_S \mathbf{F}(\mathbf{x})\cdot d\mathbf{S} = \iint_T \mathbf{F}(\mathbf{r}(s,t))\cdot (\mathbf{r}_s \times \mathbf{r}_t)\,dA$$
+    </li>
+  </ul>
+
+  <div class="callout success">
+    <strong>Kelvin-Stokes (Curl) Theorem:</strong> For a positively oriented simple closed curve $C = \partial S$ bounding surface $S \subset \mathbb{R}^3$:
+    $$\oint_C \mathbf{F}\cdot d\mathbf{x} = \iint_S (\operatorname{curl}\mathbf{F})\cdot d\mathbf{S}$$
+    In differential forms:
+    $$\begin{aligned}
+    \oint_C (P\,dx + Q\,dy + R\,dz) = \iint_S \Bigl[&(Q_x - P_y)\,dx\wedge dy \\
+    &+ (R_y - Q_z)\,dy\wedge dz \\
+    &+ (P_z - R_x)\,dz\wedge dx\Bigr]
+    \end{aligned}$$
+  </div>
+</section>
+
+<!-- ==================== SECTION 5: TRIPLE & MULTIPLE INTEGRALS ==================== -->
+<section class="act" id="sec5">
+  <span class="act-label">Part 5 • 3D Volumes &amp; ℝⁿ</span>
+  <h2>5. Triple Integrals, Multiple Integrals &amp; Divergence Theorem</h2>
+  <p>Triple integrals integrate $f(x,y,z)$ over a 3D region $V \subseteq \mathbb{R}^3$. Setting $f \equiv 1$ gives the <strong>volume integral</strong> $\operatorname{Vol}(M) = \iiint_M 1\,dV$.</p>
+  <p>Under a change of variables $(x,y,z) \to (s,t,u)$, volume scales by the absolute value of the $3\times 3$ Jacobian determinant:</p>
+  $$\begin{aligned}
+  \iiint_V f(x,y,z)\,dV = \iiint_\Psi &f\bigl(x(s,t,u), y(s,t,u), z(s,t,u)\bigr) \\
+  &\cdot \left|\frac{\partial(x,y,z)}{\partial(s,t,u)}\right|\,dV^*
+  \end{aligned}$$
+
+  <div class="callout success">
+    <strong>Divergence (Ostrogradsky-Gauss) Theorem:</strong> For a simple solid region $E \subset \mathbb{R}^3$ with outward-oriented closed boundary $S = \partial E$ and $\mathbf{F} = P\mathbf{i} + Q\mathbf{j} + R\mathbf{k}$:
+    $$\begin{aligned}
+    \iint_S \mathbf{F}\cdot d\mathbf{S} &= \iiint_E \left(\frac{\partial P}{\partial x} + \frac{\partial Q}{\partial y} + \frac{\partial R}{\partial z}\right) dV \\
+    &= \iiint_E \operatorname{div}\mathbf{F}\,dV
+    \end{aligned}$$
+  </div>
+
+  <p>More generally, in $\mathbb{R}^n$, multiple integrals over $U \subseteq \mathbb{R}^n$ transform with the absolute value of the $n \times n$ Jacobian determinant $\left|\frac{\partial(x_1,\dots,x_n)}{\partial(t_1,\dots,t_n)}\right|$.</p>
+</section>
+
+<!-- ==================== SECTION 6: DIFFERENTIAL FORMS & UNIFIED STOKES ==================== -->
+<section class="act" id="sec6">
+  <span class="act-label">Part 6 • The Grand Unification</span>
+  <h2>6. Integrals of Differential Forms &amp; Generalized Stokes' Theorem</h2>
+  <p>Let $M$ be an oriented $n$-manifold parameterized by $\varphi: D \to M$ ($D \subseteq \mathbb{R}^n$), and let $\omega = \sum_{i_1 &lt; \dots &lt; i_n} f_{i_1,\dots,i_n}(\mathbf{x})\,dx_{i_1}\wedge \dots \wedge dx_{i_n}$ be an $n$-form on $M$. Then:</p>
+  $$\begin{aligned}
+  \int_M \omega = \int_D \Biggl(\sum_{i_1 &lt; \dots &lt; i_n} &f_{i_1,\dots,i_n}(\varphi(\mathbf{u})) \\
+  &\cdot \frac{\partial(x_{i_1},\dots,x_{i_n})}{\partial(u_1,\dots,u_n)}\Biggr) d^n u
+  \end{aligned}$$
+
+  <div class="callout">
+    <h3 style="margin-top:0;">Generalized Stokes' Theorem</h3>
+    <p style="margin-bottom:0.4rem;">For an oriented $(n+1)$-manifold $M$ with boundary $\partial M$ and a smooth $n$-form $\omega$:</p>
+    $$\int_{\partial M} \omega = \int_M d\omega$$
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Theorem</th>
+          <th>Dimension of $M$</th>
+          <th>Boundary $\partial M$</th>
+          <th>Form $\omega$ &amp; Exterior Derivative $d\omega$</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>FTC (1D)</strong></td>
+          <td>Interval $[a,b]$ (1D)</td>
+          <td>Endpoints $\{b\} - \{a\}$ (0D)</td>
+          <td>$0$-form $f \;\mapsto\; 1$-form $f'(x)\,dx$</td>
+        </tr>
+        <tr>
+          <td><strong>Gradient Theorem</strong></td>
+          <td>Curve $C$ from $\mathbf{p}$ to $\mathbf{q}$ (1D)</td>
+          <td>$\{\mathbf{q}\} - \{\mathbf{p}\}$ (0D)</td>
+          <td>$0$-form $f \;\mapsto\; 1$-form $\nabla f \cdot d\mathbf{x}$</td>
+        </tr>
+        <tr>
+          <td><strong>Green's Theorem</strong></td>
+          <td>Region $D \subset \mathbb{R}^2$ (2D)</td>
+          <td>Closed curve $C$ (1D)</td>
+          <td>$P\,dx + Q\,dy \;\mapsto\; (Q_x - P_y)\,dx\wedge dy$</td>
+        </tr>
+        <tr>
+          <td><strong>Kelvin-Stokes</strong></td>
+          <td>Surface $S \subset \mathbb{R}^3$ (2D)</td>
+          <td>Closed curve $C$ (1D)</td>
+          <td>$\mathbf{F}\cdot d\mathbf{x} \;\mapsto\; (\operatorname{curl}\mathbf{F})\cdot d\mathbf{S}$</td>
+        </tr>
+        <tr>
+          <td><strong>Divergence Theorem</strong></td>
+          <td>Solid $E \subset \mathbb{R}^3$ (3D)</td>
+          <td>Closed surface $S$ (2D)</td>
+          <td>$\mathbf{F}\cdot d\mathbf{S} \;\mapsto\; (\operatorname{div}\mathbf{F})\,dV$</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ==================== SECTION 7: SAQS & FLASHCARDS ==================== -->
+<section class="act" id="sec7">
+  <span class="act-label">Check Your Mastery</span>
+  <h2>7. Self-Assessment Questions &amp; Flashcards</h2>
+
+  <div class="saq-card">
+    <div class="saq-header">SAQ 1 — Conservative vs. Non-Conservative</div>
+    <p>For $\mathbf{F}(x,y) = \langle -y, x \rangle$, why does the line integral from $(-1,-1)$ to $(1,1)$ depend on the path taken?</p>
+    <div class="saq-options" id="q1-opts">
+      <button class="saq-option" onclick="checkSAQ('q1', 0, false)">A) Because the curve is not smooth.</button>
+      <button class="saq-option" onclick="checkSAQ('q1', 1, true)">B) Because $\frac{\partial Q}{\partial x} - \frac{\partial P}{\partial y} = 1 - (-1) = 2 \neq 0$, so $\mathbf{F}$ is not conservative.</button>
+      <button class="saq-option" onclick="checkSAQ('q1', 2, false)">C) Because $\mathbf{F}$ vanishes at the origin.</button>
+    </div>
+    <button class="sol-btn" onclick="toggleSol('solq1')">Show / Hide Solution</button>
+    <div class="sol-box" id="solq1">By Green's Theorem, the difference between two paths from $\mathbf{p}$ to $\mathbf{q}$ is the closed-loop integral $\oint \mathbf{F}\cdot d\mathbf{x} = \iint_D 2\,dA = 2 \cdot \operatorname{Area}(D)$, which is nonzero whenever the two paths enclose area!</div>
+  </div>
+
+  <div class="saq-card">
+    <div class="saq-header">SAQ 2 — Surface Integral Normal Vector</div>
+    <p>Why does the norm $\|\mathbf{r}_s \times \mathbf{r}_t\|$ disappear in the 3D flux integral $\iint_S \mathbf{F}\cdot d\mathbf{S} = \iint_T \mathbf{F}\cdot (\mathbf{r}_s \times \mathbf{r}_t)\,dA$?</p>
+    <div class="saq-options" id="q2-opts">
+      <button class="saq-option" onclick="checkSAQ('q2', 0, true)">A) Because $\mathbf{n} = \frac{\mathbf{r}_s \times \mathbf{r}_t}{\|\mathbf{r}_s \times \mathbf{r}_t\|}$ and $dS = \|\mathbf{r}_s \times \mathbf{r}_t\|\,dA$, so the norms cancel out.</button>
+      <button class="saq-option" onclick="checkSAQ('q2', 1, false)">B) Because $\|\mathbf{r}_s \times \mathbf{r}_t\|$ is always equal to $1$.</button>
+      <button class="saq-option" onclick="checkSAQ('q2', 2, false)">C) Because flux integrals ignore surface orientation.</button>
+    </div>
+    <button class="sol-btn" onclick="toggleSol('solq2')">Show / Hide Solution</button>
+    <div class="sol-box" id="solq2">In $\mathbf{F}\cdot \mathbf{n}\,dS$, substituting the unit normal $\mathbf{n} = \frac{\mathbf{r}_s \times \mathbf{r}_t}{\|\mathbf{r}_s \times \mathbf{r}_t\|}$ and area element $dS = \|\mathbf{r}_s \times \mathbf{r}_t\|\,dA$ cancels the denominator $\|\mathbf{r}_s \times \mathbf{r}_t\|$ identically.</div>
+  </div>
+
+  <h3>Flashcard Deck (Click to Flip)</h3>
+  <div class="flashcard-grid">
+    <div class="flashcard" onclick="this.classList.toggle('flipped')">
+      <div class="flashcard-inner">
+        <div class="fc-front">Why use $|\det J|$ in double/triple integrals?</div>
+        <div class="fc-back">Unsigned area/volume elements must be positive, so we take the absolute value of the Jacobian determinant. For oriented differential forms, keep the sign!</div>
+      </div>
+    </div>
+    <div class="flashcard" onclick="this.classList.toggle('flipped')">
+      <div class="flashcard-inner">
+        <div class="fc-front">What is $ds \wedge ds$?</div>
+        <div class="fc-back">Zero! Wedge products are alternating: $ds \wedge ds = 0$ and $dt \wedge ds = -ds \wedge dt$.</div>
+      </div>
+    </div>
+    <div class="flashcard" onclick="this.classList.toggle('flipped')">
+      <div class="flashcard-inner">
+        <div class="fc-front">Green's Theorem vs. Kelvin-Stokes</div>
+        <div class="fc-back">Green's Theorem is simply Kelvin-Stokes for a flat surface $S = D$ lying in the $xy$-plane with $\mathbf{n} = \mathbf{k}$.</div>
+      </div>
+    </div>
+    <div class="flashcard" onclick="this.classList.toggle('flipped')">
+      <div class="flashcard-inner">
+        <div class="fc-front">Generalized Stokes' Theorem</div>
+        <div class="fc-back">$\int_{\partial M} \omega = \int_M d\omega$. Unifies FTC, Gradient, Green, Kelvin-Stokes, and Divergence theorems into one equation.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script>
+// ==================== UI HELPERS ====================
+function toggleSol(id) {
+  const el = document.getElementById(id);
+  el.style.display = (el.style.display === 'block') ? 'none' : 'block';
+}
+function checkSAQ(groupId, chosenIdx, isCorrect) {
+  const buttons = document.getElementById(groupId + '-opts').querySelectorAll('.saq-option');
+  buttons.forEach((btn, idx) => {
+    btn.classList.remove('correct', 'wrong');
+    if (idx === chosenIdx) btn.classList.add(isCorrect ? 'correct' : 'wrong');
+  });
+}
+function openTab(evt, tabId) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  evt.currentTarget.classList.add('active');
+}
+
+// ==================== LAB 1: RIEMANN SUM ====================
+const cR = document.getElementById('canvasRiemann');
+const ctxR = cR.getContext('2d');
+const nSlider = document.getElementById('nSlider');
+let rMode = 'left';
+
+function fR(x) { return Math.sin(x) + 1.4; }
+const exactR = 2 + 1.4 * Math.PI; // integral of sin(x)+1.4 on [0, pi]
+
+function setRiemannMode(m) {
+  rMode = m;
+  ['btnLeft', 'btnMid', 'btnRight'].forEach(id => {
+    const b = document.getElementById(id);
+    b.classList.remove('active-toggle', 'secondary');
+    b.classList.add('secondary');
+  });
+  const activeId = m === 'left' ? 'btnLeft' : (m === 'mid' ? 'btnMid' : 'btnRight');
+  document.getElementById(activeId).classList.replace('secondary', 'active-toggle');
+  drawRiemann();
+}
+
+function drawRiemann() {
+  const n = parseInt(nSlider.value);
+  document.getElementById('nVal').textContent = n;
+  ctxR.clearRect(0, 0, cR.width, cR.height);
+
+  const padL = 40, padB = 35, padT = 25, padR = 20;
+  const W = cR.width - padL - padR;
+  const H = cR.height - padT - padB;
+  const maxY = 2.8;
+  const sx = x => padL + (x / Math.PI) * W;
+  const sy = y => padT + H - (y / maxY) * H;
+
+  const dx = Math.PI / n;
+  let sum = 0;
+  ctxR.fillStyle = 'rgba(56, 189, 248, 0.32)';
+  ctxR.strokeStyle = '#38bdf8';
+  ctxR.lineWidth = n > 40 ? 0.6 : 1.2;
+  for (let i = 0; i < n; i++) {
+    const xL = i * dx;
+    const xSample = rMode === 'left' ? xL : (rMode === 'mid' ? xL + dx / 2 : xL + dx);
+    const h = fR(xSample);
+    sum += h * dx;
+    const rx = sx(xL), rw = (dx / Math.PI) * W;
+    const ry = sy(h), rh = sy(0) - ry;
+    ctxR.fillRect(rx, ry, rw, rh);
+    ctxR.strokeRect(rx, ry, rw, rh);
+  }
+
+  ctxR.strokeStyle = '#94a3b8';
+  ctxR.lineWidth = 1.5;
+  ctxR.beginPath();
+  ctxR.moveTo(padL, padT); ctxR.lineTo(padL, sy(0)); ctxR.lineTo(sx(Math.PI), sy(0));
+  ctxR.stroke();
+
+  ctxR.strokeStyle = '#fbbf24';
+  ctxR.lineWidth = 2.8;
+  ctxR.beginPath();
+  for (let i = 0; i <= 120; i++) {
+    const x = (i / 120) * Math.PI;
+    const px = sx(x), py = sy(fR(x));
+    if (i === 0) ctxR.moveTo(px, py); else ctxR.lineTo(px, py);
+  }
+  ctxR.stroke();
+
+  document.getElementById('readoutRiemann').innerHTML =
+    `Mode: ${rMode.toUpperCase()} | n = ${n}<br>` +
+    `Riemann Sum ≈ <strong>${sum.toFixed(4)}</strong><br>` +
+    `Exact Integral = ${exactR.toFixed(4)}<br>` +
+    `Error = <strong style="color:#34d399">${Math.abs(sum - exactR).toFixed(4)}</strong>`;
+}
+nSlider.addEventListener('input', drawRiemann);
+
+// ==================== LAB 2: LINE INTEGRAL & VECTOR FIELD ====================
+const cF = document.getElementById('canvasField');
+const ctxF = cF.getContext('2d');
+const bendSlider = document.getElementById('bendSlider');
+let fMode = 'cons';
+
+function setFieldMode(m) {
+  fMode = m;
+  document.getElementById('btnCons').className = m === 'cons' ? 'btn active-toggle' : 'btn secondary';
+  document.getElementById('btnRot').className = m === 'rot' ? 'btn active-toggle' : 'btn secondary';
+  drawField();
+}
+
+function drawField() {
+  const b = parseFloat(bendSlider.value);
+  document.getElementById('bendVal').textContent = b.toFixed(1);
+  ctxF.clearRect(0, 0, cF.width, cF.height);
+
+  const sx = x => cF.width / 2 + x * 110;
+  const sy = y => cF.height / 2 - y * 85;
+  const F = (x, y) => fMode === 'cons' ? [x, y] : [-y, x];
+
+  ctxF.strokeStyle = 'rgba(148, 163, 184, 0.5)';
+  ctxF.lineWidth = 1.2;
+  for (let x = -1.8; x <= 1.8; x += 0.45) {
+    for (let y = -1.4; y <= 1.4; y += 0.45) {
+      const [vx, vy] = F(x, y);
+      const mag = Math.hypot(vx, vy) || 1;
+      const dx = (vx / mag) * 0.18, dy = (vy / mag) * 0.18;
+      ctxF.beginPath();
+      ctxF.moveTo(sx(x), sy(y));
+      ctxF.lineTo(sx(x + dx), sy(y + dy));
+      ctxF.stroke();
+    }
+  }
+
+  ctxF.strokeStyle = '#94a3b8';
+  ctxF.setLineDash([5, 5]);
+  ctxF.lineWidth = 2;
+  ctxF.beginPath();
+  ctxF.moveTo(sx(-1), sy(-1)); ctxF.lineTo(sx(1), sy(1));
+  ctxF.stroke();
+  ctxF.setLineDash([]);
+
+  let workCurved = 0, workStraight = 0;
+  const steps = 200, dt = 2 / steps;
+  ctxF.strokeStyle = '#38bdf8';
+  ctxF.lineWidth = 3;
+  ctxF.beginPath();
+  for (let i = 0; i <= steps; i++) {
+    const t = -1 + i * dt;
+    const x = t, y = t + b * (1 - t * t);
+    if (i === 0) ctxF.moveTo(sx(x), sy(y)); else ctxF.lineTo(sx(x), sy(y));
+    if (i < steps) {
+      const [fx, fy] = F(x, y);
+      workCurved += (fx * 1 + fy * (1 - 2 * b * t)) * dt;
+      const [fsx, fsy] = F(t, t);
+      workStraight += (fsx * 1 + fsy * 1) * dt;
+    }
+  }
+  ctxF.stroke();
+
+  [[-1, -1, 'p'], [1, 1, 'q']].forEach(([px, py, lbl]) => {
+    ctxF.fillStyle = '#fbbf24';
+    ctxF.beginPath(); ctxF.arc(sx(px), sy(py), 5.5, 0, Math.PI * 2); ctxF.fill();
+    ctxF.font = 'bold 13px sans-serif'; ctxF.fillText(lbl, sx(px) + 8, sy(py) - 6);
+  });
+
+  document.getElementById('readoutField').innerHTML =
+    `Straight Path Work = <strong>${workStraight.toFixed(3)}</strong><br>` +
+    `Curved Path Work   = <strong>${workCurved.toFixed(3)}</strong><br>` +
+    `Difference         = <strong style="color:${Math.abs(workCurved - workStraight) < 0.05 ? '#34d399' : '#f87171'}">${(workCurved - workStraight).toFixed(3)}</strong>`;
+}
+bendSlider.addEventListener('input', drawField);
+
+// ==================== LAB 3: JACOBIAN AREA SCALING ====================
+const cJ = document.getElementById('canvasJac');
+const ctxJ = cJ.getContext('2d');
+['ja', 'jb', 'jc', 'jd'].forEach(id => document.getElementById(id).addEventListener('input', drawJac));
+
+function drawJac() {
+  const a = parseFloat(document.getElementById('ja').value);
+  const b = parseFloat(document.getElementById('jb').value);
+  const c = parseFloat(document.getElementById('jc').value);
+  const d = parseFloat(document.getElementById('jd').value);
+  document.getElementById('jaVal').textContent = a.toFixed(1);
+  document.getElementById('jbVal').textContent = b.toFixed(1);
+  document.getElementById('jcVal').textContent = c.toFixed(1);
+  document.getElementById('jdVal').textContent = d.toFixed(1);
+
+  ctxJ.clearRect(0, 0, cJ.width, cJ.height);
+  const ox = cJ.width / 2 - 40, oy = cJ.height / 2 + 40, sc = 58;
+  const pt = (x, y) => [ox + x * sc, oy - y * sc];
+
+  ctxJ.strokeStyle = '#334155';
+  ctxJ.beginPath();
+  ctxJ.moveTo(0, oy); ctxJ.lineTo(cJ.width, oy);
+  ctxJ.moveTo(ox, 0); ctxJ.lineTo(ox, cJ.height);
+  ctxJ.stroke();
+
+  ctxJ.strokeStyle = 'rgba(148, 163, 184, 0.7)';
+  ctxJ.setLineDash([4, 4]);
+  ctxJ.lineWidth = 1.6;
+  ctxJ.strokeRect(ox, oy - sc, sc, sc);
+  ctxJ.setLineDash([]);
+
+  const det = a * d - b * c;
+  const p0 = pt(0, 0), p1 = pt(a, c), p2 = pt(a + b, c + d), p3 = pt(b, d);
+  ctxJ.fillStyle = det >= 0 ? 'rgba(16, 185, 129, 0.35)' : 'rgba(244, 63, 94, 0.35)';
+  ctxJ.strokeStyle = det >= 0 ? '#10b981' : '#f43f5e';
+  ctxJ.lineWidth = 2.5;
+  ctxJ.beginPath();
+  ctxJ.moveTo(...p0); ctxJ.lineTo(...p1); ctxJ.lineTo(...p2); ctxJ.lineTo(...p3);
+  ctxJ.closePath(); ctxJ.fill(); ctxJ.stroke();
+
+  document.getElementById('readoutJac').innerHTML =
+    `det(J) = ad − bc = <strong>${det.toFixed(2)}</strong><br>` +
+    `Unsigned Area |det(J)| = <strong>${Math.abs(det).toFixed(2)}</strong><br>` +
+    `Orientation: <strong style="color:${det >= 0 ? '#34d399' : '#f87171'}">${det >= 0 ? 'Preserved (+)' : 'Reversed (−)'}</strong>`;
+}
+
+// Initial renders
+drawRiemann();
+drawField();
+drawJac();
+</script>
+</body>
+</html>

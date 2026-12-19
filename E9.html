@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eigenvalue Functions on Symmetric Matrices: Quasilinearization and Consequences</title>
+
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$','$'],['\\(','\\)']],
+    displayMath: [['$$','$$'],['\\[','\\]']]
+  },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+<style>
+  :root{
+    --ink:#1a1a1a;
+    --muted:#555;
+    --rule:#d9d9d4;
+    --accent:#1f4e79;
+    --accent-soft:#f4f7fb;
+    --warn:#a33;
+    --warn-soft:#fdf5f4;
+  }
+  *{ box-sizing:border-box; }
+  body{
+    margin:0;
+    padding:2rem 1rem 5rem;
+    background:#fbfbf8;
+    color:var(--ink);
+    font-family: Georgia, "Times New Roman", serif;
+    line-height:1.65;
+    font-size:17px;
+  }
+  main{ max-width:880px; margin:0 auto; }
+
+  h1{
+    font-size:1.8rem;
+    line-height:1.28;
+    margin:0 0 .3rem;
+    letter-spacing:.2px;
+  }
+  .subtitle{
+    color:var(--muted);
+    font-style:italic;
+    margin:0 0 2.2rem;
+    font-size:1.02rem;
+  }
+  h2{
+    font-size:1.32rem;
+    margin:2.6rem 0 .8rem;
+    padding-bottom:.35rem;
+    border-bottom:1px solid var(--rule);
+  }
+  h3{
+    font-size:1.09rem;
+    margin:1.8rem 0 .5rem;
+  }
+  p{ margin:.8rem 0; }
+
+  nav.toc{
+    background:#f4f4ef;
+    border:1px solid var(--rule);
+    border-radius:7px;
+    padding:1rem 1.3rem 1.1rem;
+    margin:0 0 2.4rem;
+  }
+  nav.toc strong{ font-size:.95rem; letter-spacing:.4px; text-transform:uppercase; color:var(--muted); }
+  nav.toc ol{ margin:.5rem 0 0; padding-left:1.35rem; }
+  nav.toc li{ margin:.22rem 0; }
+  nav.toc a{ color:var(--accent); text-decoration:none; }
+  nav.toc a:hover{ text-decoration:underline; }
+
+  .box{
+    border-left:4px solid var(--accent);
+    background:var(--accent-soft);
+    padding:.8rem 1.05rem;
+    margin:1.15rem 0;
+    border-radius:0 6px 6px 0;
+  }
+  .box .label{ font-weight:bold; color:var(--accent); }
+
+  .proof{ margin:.55rem 0 1.3rem; }
+  .proof .label{ font-style:italic; font-weight:bold; }
+  .qed{ float:right; }
+
+  .remark{
+    border-left:4px solid var(--warn);
+    background:var(--warn-soft);
+    padding:.75rem 1.05rem;
+    margin:1.15rem 0;
+    border-radius:0 6px 6px 0;
+  }
+  .remark .label{ font-weight:bold; color:var(--warn); }
+
+  table{
+    border-collapse:collapse;
+    width:100%;
+    margin:1.4rem 0;
+    font-size:.94rem;
+  }
+  th,td{
+    border:1px solid var(--rule);
+    padding:.55rem .75rem;
+    text-align:left;
+    vertical-align:top;
+  }
+  th{ background:#edf1f6; }
+  tbody tr:nth-child(even){ background:#fafaf7; }
+
+  code{
+    font-family:"SFMono-Regular",Consolas,monospace;
+    font-size:.9em;
+    background:#f0f0eb;
+    padding:1px 5px;
+    border-radius:3px;
+  }
+  .small{ color:var(--muted); font-size:.92rem; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Eigenvalue Functions on the Space of Real Symmetric Matrices</h1>
+<p class="subtitle">Quasilinearization of $\lambda_i$ and its consequences — a self-contained exposition with proofs</p>
+
+<nav class="toc">
+  <strong>Contents</strong>
+  <ol>
+    <li><a href="#s0">Setting and notation</a></li>
+    <li><a href="#s1">The linear building block: the Rayleigh functional</a></li>
+    <li><a href="#s2">Quasilinearization: Rayleigh's principle</a></li>
+    <li><a href="#s3">Courant–Fischer for intermediate eigenvalues
+        <ol style="margin-top:.3rem">
+          <li><a href="#s3-1">Motivation: Rayleigh sees only the extremes</a></li>
+          <li><a href="#s3-2">What are $S$ and $T$?</a></li>
+          <li><a href="#s3-3">Worked example (diagonal $3\times3$)</a></li>
+          <li><a href="#s3-4">Worked example (non-diagonal $2\times2$)</a></li>
+          <li><a href="#s3-5">Geometric illustration: why $n-j+1$ appears</a></li>
+          <li><a href="#s3-6">Application: Cauchy interlacing</a></li>
+          <li><a href="#s3-7">The theorem</a></li>
+        </ol>
+    </li>
+    <li><a href="#s4">Consequences derived one by one</a></li>
+    <li><a href="#s5">Differential consequences</a></li>
+    <li><a href="#s6">Summary table</a></li>
+    <li><a href="#s7">On the question "is $\lambda_i$ linear?"</a></li>
+    <li><a href="#s8">Extension I: antisymmetric (skew-symmetric) matrices</a></li>
+    <li><a href="#s9">Extension II: all real $n\times n$ matrices</a></li>
+  </ol>
+</nav>
+
+<!-- ============================================================ -->
+<h2 id="s0">0. Setting and notation</h2>
+
+<p>Let $\mathcal{S}^n$ denote the set of all real symmetric $n\times n$ matrices:</p>
+$$ \mathcal{S}^n \;=\; \{\,A\in\mathbb{R}^{n\times n} : A^{T}=A\,\}. $$
+<p>It is a real vector space of dimension $n(n+1)/2$, equipped with the Frobenius inner product
+$\langle A,B\rangle = \operatorname{tr}(AB)$.</p>
+
+<p>Every $A\in\mathcal{S}^n$ has real eigenvalues, counted with multiplicity. Ordering them increasingly defines <b>functions</b></p>
+$$ \lambda_i:\ \mathcal{S}^n \to \mathbb{R}, \qquad i=1,\dots,n, $$
+<p>by the convention</p>
+$$ \lambda_1(A)\;\le\;\lambda_2(A)\;\le\;\cdots\;\le\;\lambda_n(A). $$
+<p>Thus $\lambda_1(A)$ is the smallest eigenvalue of $A$ and $\lambda_n(A)$ the largest. Each $\lambda_i$ is a nonlinear, continuous, and positively homogeneous (of degree $1$) function of the matrix argument $A$.</p>
+
+<!-- ============================================================ -->
+<h2 id="s1">1. The linear building block: the Rayleigh functional</h2>
+
+<div class="box">
+  <span class="label">Definition 1 (Rayleigh functional).</span>
+  For each fixed $x\in\mathbb{R}^n\setminus\{0\}$, define
+  $$ R_x:\ \mathcal{S}^n\to\mathbb{R}, \qquad R_x(A)\;=\;\frac{x^{T}Ax}{x^{T}x}. $$
+</div>
+
+<div class="box">
+  <span class="label">Proposition 2 (linearity in $A$).</span>
+  For every fixed $x\neq 0$, the function $R_x$ is linear on $\mathcal{S}^n$.
+</div>
+
+<div class="proof">
+  <span class="label">Proof.</span>
+  Let $A,B\in\mathcal{S}^n$ and $\alpha,\beta\in\mathbb{R}$. Then
+  $$ R_x(\alpha A+\beta B)
+     =\frac{x^{T}(\alpha A+\beta B)x}{x^{T}x}
+     =\alpha\frac{x^{T}Ax}{x^{T}x}+\beta\frac{x^{T}Bx}{x^{T}x}
+     =\alpha R_x(A)+\beta R_x(B). $$
+  Equivalently, with the unit vector $u=x/\|x\|_2$,
+  $$ R_x(A)=u^{T}Au=\operatorname{tr}(A\,uu^{T})=\langle A,\,uu^{T}\rangle_{F}, $$
+  which exhibits $R_x$ as the inner product with the fixed symmetric rank-one matrix $uu^{T}$.
+  <span class="qed">&#9633;</span>
+</div>
+
+<div class="remark">
+  <span class="label">Remark 3 (what is <i>not</i> linear).</span>
+  The eigenvalue functions $\lambda_i:\mathcal{S}^n\to\mathbb{R}$ are <b>not</b> linear. For $n=2$ take
+  $A=\operatorname{diag}(0,1)$ and $B=\operatorname{diag}(1,0)$. Then
+  $$ \lambda_1(A)=\lambda_1(B)=0, \qquad
+     \lambda_1(A+B)=\lambda_1(I_2)=1 \;\neq\; 0=\lambda_1(A)+\lambda_1(B), $$
+  so additivity fails. What <i>is</i> linear is the auxiliary functional $R_x$ of Proposition 2; the
+  $\lambda_i$ are obtained from these linear functionals by a min–max operation — this is precisely
+  the <b>quasilinearization</b>.
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s2">2. Quasilinearization: Rayleigh's principle</h2>
+
+<div class="box">
+  <span class="label">Theorem 4 (Rayleigh principle).</span>
+  For every $A\in\mathcal{S}^n$,
+  $$ \lambda_1(A)=\min_{x\neq 0}R_x(A),
+     \qquad
+     \lambda_n(A)=\max_{x\neq 0}R_x(A). $$
+</div>
+
+<div class="proof">
+  <span class="label">Proof.</span>
+  Since $A$ is real symmetric, there is an orthogonal $S$ with $S^{T}AS=\Lambda=\operatorname{diag}(\lambda_1,\dots,\lambda_n)$.
+  For $x\neq 0$ put $y=S^{T}x\neq 0$. Then
+  $$ R_x(A)=\frac{y^{T}\Lambda y}{y^{T}y}
+           =\frac{\sum_{i=1}^{n}\lambda_i y_i^{2}}{\sum_{i=1}^{n}y_i^{2}}. $$
+  The right-hand side is a convex combination of the $\lambda_i$ with weights
+  $y_i^{2}/\sum_j y_j^{2}\ge 0$ summing to $1$; hence
+  $$ \lambda_1(A)\;\le\;R_x(A)\;\le\;\lambda_n(A) \qquad\text{for all }x\neq 0. $$
+  Choosing $x$ to be an eigenvector for $\lambda_1$ gives $R_x(A)=\lambda_1(A)$, and choosing $x$ to be an
+  eigenvector for $\lambda_n$ gives $R_x(A)=\lambda_n(A)$. Thus both bounds are attained and the min/max
+  formulas follow.
+  <span class="qed">&#9633;</span>
+</div>
+
+<div class="box">
+  <span class="label">Corollary 5 (the sandwich).</span>
+  For every $A\in\mathcal{S}^n$ and every $x\neq 0$,
+  $$ \lambda_1(A)\;\le\;\frac{x^{T}Ax}{x^{T}x}\;\le\;\lambda_n(A). $$
+</div>
+
+<div class="remark">
+  <span class="label">Remark 6 (quasilinearity).</span>
+  Because each $R_x$ is linear in $A$ (Proposition 2) and
+  $\lambda_1=\min_x R_x$, $\lambda_n=\max_x R_x$ (Theorem 4),
+  <ul>
+    <li>$\lambda_1$ is a pointwise <b>minimum</b> of linear functionals of $A$;</li>
+    <li>$\lambda_n$ is a pointwise <b>maximum</b> of linear functionals of $A$.</li>
+  </ul>
+  This is the precise sense of "quasilinearization": the nonlinear eigenvalue functions are envelopes
+  of linear functions of the matrix argument.
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s3">3. Courant–Fischer for intermediate eigenvalues</h2>
+
+<h3 id="s3-1">3.1 Motivation: Rayleigh's principle sees only the extreme eigenvalues</h3>
+
+<p>Theorem 4 characterizes only $\lambda_1(A)$ and $\lambda_n(A)$. The intermediate eigenvalues
+$\lambda_2,\dots,\lambda_{n-1}$ do <b>not</b> arise as unconstrained extrema of $R_x(A)$:
+for $n=2$ the only values of $R_x(A)$ lie in $[\lambda_1,\lambda_2]$ and the only extrema are the endpoints;
+there is no $x$ with $R_x(A)$ "equal to $\lambda_2$ as a minimum or a maximum".</p>
+
+<p>Nevertheless, intermediate eigenvalues are exactly what one needs in many applications:
+inertia and signature of a quadratic form, the variance explained by the $j$-th principal component,
+perturbation bounds for all eigenvalues, and the Rayleigh–Ritz method. The remedy is to replace the
+<b>unconstrained</b> extremum over $x$ by a <b>two-stage</b> extremum over subspaces: first optimize $R_x$
+inside a subspace of a prescribed dimension, then optimize over all subspaces of that dimension.
+This is the Courant–Fischer principle.</p>
+
+<h3 id="s3-2">3.2 What are $S$ and $T$?</h3>
+
+<p>In the statement below, the symbols $S$ and $T$ are <b>dummy variables</b>. They are not fixed objects.</p>
+
+<div class="box">
+  <span class="label">Definition (the admissible subspaces).</span>
+  <ul>
+    <li>$S$ ranges over <b>all</b> linear subspaces $S\subseteq\mathbb{R}^n$ with
+        $\dim S = j$. The theorem takes a <b>minimum</b> over this whole family.</li>
+    <li>$T$ ranges over <b>all</b> linear subspaces $T\subseteq\mathbb{R}^n$ with
+        $\dim T = n-j+1$. The theorem takes a <b>maximum</b> over this whole family.</li>
+  </ul>
+  In both cases the admissible family is nonempty (e.g. $\operatorname{span}\{e_1,\dots,e_j\}$ and
+  $\operatorname{span}\{e_j,\dots,e_n\}$), and the minimum and maximum are attained because the
+  Grassmannian (the set of $d$-dimensional subspaces of $\mathbb{R}^n$) is compact.
+</div>
+
+<p>So, explicitly: the first formula says that if you look at every $j$-dimensional subspace $S$, compute the
+largest Rayleigh quotient in that $S$, and then take the smallest of those numbers, you get exactly
+$\lambda_j(A)$. The second formula says that if you look at every $(n-j+1)$-dimensional subspace $T$, compute
+the smallest Rayleigh quotient in that $T$, and then take the largest of those numbers, you again get
+$\lambda_j(A)$.</p>
+
+<h3 id="s3-3">3.3 Worked example (diagonal $3\times3$): the two forms in action</h3>
+
+<p>Let $A=\operatorname{diag}(1,2,4)$, so $\lambda_1=1$, $\lambda_2=2$, $\lambda_3=4$, and take $j=2$.</p>
+
+<p><i>First form:</i> $S$ ranges over all $2$-dimensional subspaces of $\mathbb{R}^3$.</p>
+<ul>
+  <li>$S_0=\operatorname{span}\{e_1,e_2\}$: for $x=(x_1,x_2,0)$,
+      $R_x(A)=\dfrac{x_1^{2}+2x_2^{2}}{x_1^{2}+x_2^{2}}\le 2$, with equality at $e_2$. So
+      $\max_{x\in S_0}R_x(A)=2$.</li>
+  <li>$S=\operatorname{span}\{e_1,e_3\}$: $\max=4$ (attained at $e_3$).</li>
+  <li>$S=\operatorname{span}\{e_2,e_3\}$: $\max=4$ (attained at $e_3$).</li>
+</ul>
+<p>The minimum over all $S$ is therefore at most $2$. Could some other $2$-dimensional $S$ produce a maximum
+strictly below $2$? No. Put $W=\operatorname{span}\{e_2,e_3\}$, which has dimension $n-j+1=2$. For any
+$2$-dimensional $S\subseteq\mathbb{R}^3$,
+$\dim(S\cap W)\ge 2+2-3=1$, so there exists a nonzero $x\in S\cap W$. On $W$ the Rayleigh quotient is
+$\dfrac{2x_2^{2}+4x_3^{2}}{x_2^{2}+x_3^{2}}\ge 2$; hence $\max_{x\in S}R_x(A)\ge 2$ for every $S$. Combined
+with the choice $S_0$, this gives $\min_{S}\max_{x\in S}R_x(A)=2=\lambda_2(A)$.</p>
+
+<p><i>Second form:</i> $T$ ranges over all subspaces of dimension $n-j+1=2$.</p>
+<ul>
+  <li>$T=\operatorname{span}\{e_2,e_3\}$: $\min_{x\in T}R_x(A)=2$ (attained at $e_2$).</li>
+  <li>$T=\operatorname{span}\{e_1,e_3\}$: $\min=1$ (attained at $e_1$).</li>
+  <li>$T=\operatorname{span}\{e_1,e_2\}$: $\min=1$ (attained at $e_1$).</li>
+</ul>
+<p>The maximum over all $T$ is $2=\lambda_2(A)$, in agreement with the theorem.</p>
+
+<div class="remark">
+  <span class="label">Note (non-uniqueness of the optimizers).</span>
+  The minimizing $S$ is not unique. For instance
+  $S=\operatorname{span}\{e_2,\,u\}$ with $u=(1,0,\varepsilon)/\sqrt{1+\varepsilon^{2}}$ and
+  $\varepsilon^{2}<\tfrac13$ also satisfies $\max_{x\in S}R_x(A)=2$. What is unique is the <i>value</i>
+  $\lambda_2(A)$, not the extremizing subspace.
+</div>
+
+<h3 id="s3-4">3.4 Worked example (non-diagonal $2\times2$): dependence on the subspace</h3>
+
+<p>Let
+$$ A=\begin{pmatrix}2&1\\1&2\end{pmatrix}, $$
+whose eigenvalues are $\lambda_1=1$ and $\lambda_2=3$, with eigenvectors
+$v_1=\tfrac{1}{\sqrt2}(1,-1)$ and $v_2=\tfrac{1}{\sqrt2}(1,1)$. Parameterize a line
+$S_\theta=\operatorname{span}\{(\cos\theta,\sin\theta)\}$. For a unit vector $x$, the $2\times2$ computation gives
+$$ R_x(A)=\frac{2\cos^{2}\theta+2\sin^{2}\theta+2\sin\theta\cos\theta}{1}
+        =2+\sin 2\theta\;\in\;[1,3]. $$
+Hence:</p>
+<ul>
+  <li>For $j=1$: $\max_{x\in S_\theta}R_x(A)=R_x(A)=2+\sin 2\theta$, and the minimum over the angle is
+      $1$, attained at $\theta=-\pi/4$, i.e. on the line $\mathbb{R}v_1$. Thus
+      $\min_{\dim S=1}\max_{x\in S}R_x(A)=1=\lambda_1(A)$.</li>
+  <li>For $j=2$: the only $2$-dimensional subspace is $\mathbb{R}^2$ itself, and
+      $\max_{x\in\mathbb{R}^2}R_x(A)=3=\lambda_2(A)$.</li>
+</ul>
+<p>In the second form for $j=1$, $T$ ranges over subspaces of dimension $n-j+1=2$, so $T=\mathbb{R}^2$ only,
+and $\min_{x\in\mathbb{R}^2}R_x(A)=1=\lambda_1(A)$. This example shows concretely how the first form
+"searches over all lines" for the smallest possible maximum.</p>
+
+<h3 id="s3-5">3.5 Geometric illustration: why the dimension $n-j+1$ appears</h3>
+
+<p>The number $n-j+1$ in the second family is not arbitrary; it is exactly the dimension needed for the
+dimension-counting argument to work. Given any $j$-dimensional $S$ and any $(n-j+1)$-dimensional $W$,
+$$ \dim(S\cap W)\;\ge\; j+(n-j+1)-n\;=\;1, $$
+so $S$ and $W$ necessarily share a nonzero vector. In the proof, $W$ is chosen as the span of the
+$n-j+1$ eigenvectors belonging to $\lambda_j,\dots,\lambda_n$; every nonzero vector in $W$ has Rayleigh
+quotient at least $\lambda_j$, so the shared vector forces $\max_{x\in S}R_x(A)\ge\lambda_j$.</p>
+
+<p>Numerically, with $n=5$ and $j=3$: $S$ has dimension $3$, $W$ has dimension $5-3+1=3$, and
+$\dim(S\cap W)\ge 3+3-5=1$. If one tried a $W$ of dimension $2$, the intersection could be $\{0\}$ and the
+argument would fail. The choice $n-j+1$ is precisely the complementary dimension that makes
+$j+(n-j+1)=n+1$.</p>
+
+<p>Geometrically: to make $\max_{x\in S}R_x$ small, one would like $S$ to lie in the span of the
+$j$ smallest eigenvectors. But any such $S$ must "lean into" the direction of larger eigenvalues because it
+intersects the $(n-j+1)$-dimensional span of the larger eigenvectors; the unavoidable shared vector
+gives the lower bound. The best possible compromise is $\lambda_j$.</p>
+
+<h3 id="s3-6">3.6 Application: Cauchy interlacing and trial subspaces</h3>
+
+<p>A standard and very useful consequence is the <b>Cauchy interlacing theorem</b>.</p>
+
+<div class="box">
+  <span class="label">Corollary (Cauchy interlacing).</span>
+  Let $A\in\mathcal{S}^n$ and let $U\in\mathbb{R}^{n\times k}$ have orthonormal columns,
+  $U^{T}U=I_k$. Set $B=U^{T}AU\in\mathcal{S}^k$. Then for $j=1,\dots,k$,
+  $$ \lambda_j(A)\;\le\;\lambda_j(B)\;\le\;\lambda_{j+n-k}(A). $$
+  In particular, if $B$ is the leading $k\times k$ principal submatrix of $A$ (obtained by selecting $U$ as
+  the first $k$ coordinate vectors), then
+  $$ \lambda_j(A)\;\le\;\lambda_j(B)\;\le\;\lambda_{j+n-k}(A). $$
+</div>
+
+<div class="proof">
+  <span class="label">Proof.</span>
+  <i>Lower bound.</i> By the first form of Theorem 7 applied to $B$, there is a $j$-dimensional subspace
+  $S_B\subseteq\mathbb{R}^k$ with $\max_{y\in S_B}R_B(y)=\lambda_j(B)$. Set
+  $S_A=U S_B$, a $j$-dimensional subspace of $\mathbb{R}^n$. For $y\neq 0$,
+  $$ R_A(Uy)=\frac{y^{T}U^{T}AUy}{y^{T}U^{T}Uy}=\frac{y^{T}By}{y^{T}y}=R_B(y), $$
+  because $U^{T}U=I_k$. Hence $\max_{x\in S_A}R_A(x)=\lambda_j(B)$. Applying the first form of Theorem 7
+  to $A$ gives $\lambda_j(A)\le\max_{x\in S_A}R_A(x)=\lambda_j(B)$.
+
+  <p><i>Upper bound.</i> By the second form of Theorem 7 applied to $B$,
+  $$ \lambda_j(B)=\max_{\substack{T_B\subseteq\mathbb{R}^k\\ \dim T_B=k-j+1}}
+                 \min_{\substack{y\in T_B\\ y\neq 0}}R_B(y). $$
+  Let $T_B$ be any $(k-j+1)$-dimensional subspace of $\mathbb{R}^k$ and set $T_A=U T_B$, which has the same
+  dimension. Let $W\subseteq\mathbb{R}^n$ be the span of the first $j+n-k$ eigenvectors of $A$, so
+  $\dim W=j+n-k$. Then
+  $$ \dim(T_A\cap W)\;\ge\;(k-j+1)+(j+n-k)-n\;=\;1, $$
+  so there is a nonzero $z=Uy\in T_A\cap W$ with $y\in T_B$. Because $z\in W$, its Rayleigh quotient satisfies
+  $R_A(z)\le\lambda_{j+n-k}(A)$. Hence $\min_{y\in T_B}R_B(y)\le\lambda_{j+n-k}(A)$. Taking the maximum
+  over $T_B$ gives $\lambda_j(B)\le\lambda_{j+n-k}(A)$.
+  <span class="qed">&#9633;</span>
+</div>
+
+<p><i>Application to the Rayleigh–Ritz method.</i> If $S$ is any $j$-dimensional trial subspace, then
+$\max_{x\in S}R_x(A)\ge\lambda_j(A)$ by the first form of Theorem 7. Thus computing the largest Rayleigh
+quotient of the compressed matrix $P_S^{T}AP_S$ yields a computable <b>upper bound</b> for $\lambda_j(A)$,
+which becomes sharp as $S$ approaches the span of the first $j$ eigenvectors. This is the basis of the
+Rayleigh–Ritz method for approximating eigenvalues of large symmetric matrices.</p>
+
+<p><i>Application to Ky Fan.</i> Summing the first form of Theorem 7 over $j$ yields the variational
+characterization of the sum of the $k$ largest eigenvalues:
+$$ \sum_{i=n-k+1}^{n}\lambda_i(A)\;=\;\max_{\substack{U\in\mathbb{R}^{n\times k}\\ U^{T}U=I_k}}
+   \operatorname{tr}(U^{T}AU), $$
+which is the Ky Fan maximum principle and underlies low-rank approximation and PCA.</p>
+
+<h3 id="s3-7">3.7 The theorem (Courant–Fischer)</h3>
+
+<div class="box">
+  <span class="label">Theorem 7 (Courant–Fischer).</span>
+  For $A\in\mathcal{S}^n$ and $j=1,\dots,n$,
+  $$ \lambda_j(A)
+     =\min_{\substack{S\subseteq\mathbb{R}^n\\ \dim S=j}}
+        \max_{\substack{x\in S\\ x\neq 0}} R_x(A)
+     =\max_{\substack{T\subseteq\mathbb{R}^n\\ \dim T=n-j+1}}
+        \min_{\substack{x\in T\\ x\neq 0}} R_x(A). $$
+  Here $S$ ranges over all $j$-dimensional subspaces of $\mathbb{R}^n$ and $T$ ranges over all
+  $(n-j+1)$-dimensional subspaces of $\mathbb{R}^n$; both extrema are attained.
+</div>
+
+<div class="proof">
+  <span class="label">Sketch of proof.</span>
+  Let $v_1,\dots,v_n$ be an orthonormal eigenbasis with $Av_i=\lambda_i v_i$.
+
+  <p><i>First form.</i> Let $S_0=\operatorname{span}\{v_1,\dots,v_j\}$. On $S_0$ the Rayleigh quotient is at
+  most $\lambda_j$ and equals $\lambda_j$ at $v_j$; hence $\max_{x\in S_0}R_x(A)=\lambda_j(A)$, so the
+  minimum over $j$-dimensional subspaces is $\le\lambda_j(A)$. Conversely, for any $j$-dimensional subspace
+  $S$, put $W=\operatorname{span}\{v_j,\dots,v_n\}$ (dimension $n-j+1$). Then
+  $\dim(S\cap W)\ge j+(n-j+1)-n=1$, so there is a unit vector $x\in S\cap W$. For such $x$,
+  $R_x(A)\ge\lambda_j(A)$, hence $\max_{x\in S}R_x(A)\ge\lambda_j(A)$; taking the minimum over $S$ gives
+  the equality.</p>
+
+  <p><i>Second form.</i> Apply the first form to $-A$ and use
+  $\lambda_j(-A)=-\lambda_{n-j+1}(A)$.</p>
+  <span class="qed">&#9633;</span>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s4">4. Consequences derived one by one</h2>
+
+<h3>4.1 Monotonicity</h3>
+
+<div class="box">
+  <span class="label">Theorem 8.</span>
+  Let $A,B\in\mathcal{S}^n$ with $B\succeq 0$. Then
+  $$ \lambda_1(A+B)\;\ge\;\lambda_1(A),
+     \qquad
+     \lambda_n(A+B)\;\ge\;\lambda_n(A). $$
+</div>
+
+<div class="proof">
+  <span class="label">Proof.</span>
+  $B\succeq 0$ means $x^{T}Bx\ge 0$ for all $x$, so $R_x(B)\ge 0$ for every $x\neq 0$. By linearity of
+  $R_x$ (Proposition 2),
+  $$ R_x(A+B)=R_x(A)+R_x(B)\;\ge\;R_x(A) \qquad\text{for all }x\neq 0. $$
+  Taking the minimum over $x$ and using Theorem 4 gives $\lambda_1(A+B)\ge\lambda_1(A)$; taking the maximum
+  gives $\lambda_n(A+B)\ge\lambda_n(A)$.
+  <span class="qed">&#9633;</span>
+</div>
+
+<h3>4.2 Concavity of $\lambda_1$, convexity of $\lambda_n$</h3>
+
+<div class="box">
+  <span class="label">Theorem 9.</span>
+  For all $A,B\in\mathcal{S}^n$ and $0\le\alpha\le 1$,
+  $$ \lambda_1\bigl(\alpha A+(1-\alpha)B\bigr)
+     \;\ge\;\alpha\,\lambda_1(A)+(1-\alpha)\,\lambda_1(B), $$
+  $$ \lambda_n\bigl(\alpha A+(1-\alpha)B\bigr)
+     \;\le\;\alpha\,\lambda_n(A)+(1-\alpha)\,\lambda_n(B). $$
+</div>
+
+<div class="proof">
+  <span class="label">Proof.</span>
+  Using Theorem 4 and the linearity of $R_x$ in $A$,
+  $$
+  \begin{aligned}
+  \lambda_1\bigl(\alpha A+(1-\alpha)B\bigr)
+  &=\min_{x\neq 0}\Bigl[\alpha R_x(A)+(1-\alpha)R_x(B)\Bigr] \\
+  &\ge\ \alpha\min_{x\neq 0}R_x(A)\;+\;(1-\alpha)\min_{x\neq 0}R_x(B) \\
+  &=\alpha\,\lambda_1(A)+(1-\alpha)\,\lambda_1(B).
+  \end{aligned}
+  $$
+  The inequality is the elementary fact $\min(f+g)\ge\min f+\min g$. Replacing $\min$ by $\max$ and using
+  $\max(f+g)\le\max f+\max g$ gives the second inequality.
+  <span class="qed">&#9633;</span>
+</div>
+
+<h3>4.3 Additive bounds for the extreme eigenvalues</h3>
+
+<div class="box">
+  <span class="label">Theorem 10.</span>
+  For all $A,B\in\mathcal{S}^n$,
+  $$ \lambda_1(A+B)\;\ge\;\lambda_1(A)+\lambda_1(B),
+     \qquad
+     \lambda_n(A+B)\;\le\;\lambda_n(A)+\lambda_n(B). $$
+</div>
+
+<div class="proof">
+  <span class="label">Proof.</span>
+  Since $R_x(A+B)=R_x(A)+R_x(B)$,
+  $$
+  \lambda_1(A+B)=\min_{x}\bigl[R_x(A)+R_x(B)\bigr]
+  \;\ge\;\min_{x}R_x(A)+\min_{x}R_x(B)
+  =\lambda_1(A)+\lambda_1(B),
+  $$
+  and, using $\max$,
+  $$
+  \lambda_n(A+B)=\max_{x}\bigl[R_x(A)+R_x(B)\bigr]
+  \;\le\;\max_{x}R_x(A)+\max_{x}R_x(B)
+  =\lambda_n(A)+\lambda_n(B).
+  $$
+  <span class="qed">&#9633;</span>
+</div>
+
+<h3>4.4 Weyl's inequalities</h3>
+
+<div class="box">
+  <span class="label">Theorem 11 (Weyl).</span>
+  Let $A,B\in\mathcal{S}^n$ and $i,j\in\{1,\dots,n\}$.
+  <ol type="a">
+    <li>If $i+j-1\le n$, then $\displaystyle \lambda_{i+j-1}(A+B)\;\ge\;\lambda_i(A)+\lambda_j(B)$.</li>
+    <li>If $i+j\ge n+1$, then $\displaystyle \lambda_{i+j-n}(A+B)\;\le\;\lambda_i(A)+\lambda_j(B)$.</li>
+  </ol>
+</div>
+
+<div class="proof">
+  <span class="label">Proof of (a).</span>
+  Put $k=i+j-1$. By the second form of Theorem 7,
+  $$ \lambda_k(A+B)
+     =\max_{\substack{T\subseteq\mathbb{R}^n\\ \dim T=n-k+1}}
+        \min_{\substack{x\in T\\ x\neq 0}} R_x(A+B). $$
+  Let $M_A=\operatorname{span}\{v_1(A),\dots,v_{i-1}(A)\}$ and
+  $M_B=\operatorname{span}\{v_1(B),\dots,v_{j-1}(B)\}$, and set $T_0=M_A^{\perp}\cap M_B^{\perp}$. Then
+  $$ \dim T_0\;\ge\;(n-i+1)+(n-j+1)-n\;=\;n-i-j+2\;=\;n-k+1. $$
+  If $\dim T_0>n-k+1$, replace $T_0$ by any subspace $T'\subseteq T_0$ of dimension exactly $n-k+1$.
+
+  <p>For $x\in T_0$, the eigenbasis expansion of $x$ in the eigenbasis of $A$ has no components on
+  $v_1(A),\dots,v_{i-1}(A)$, so $R_x(A)\ge\lambda_i(A)$; likewise $R_x(B)\ge\lambda_j(B)$. Hence for all
+  $x\in T'\setminus\{0\}$,</p>
+  $$ R_x(A+B)=R_x(A)+R_x(B)\;\ge\;\lambda_i(A)+\lambda_j(B), $$
+  so $\min_{x\in T'}R_x(A+B)\ge\lambda_i(A)+\lambda_j(B)$. Therefore
+  $$ \lambda_k(A+B)\;\ge\;\min_{x\in T'}R_x(A+B)\;\ge\;\lambda_i(A)+\lambda_j(B). $$
+
+  <p><i>Proof of (b).</i> Apply (a) to $-A$ and $-B$, using
+  $\lambda_m(-C)=-\lambda_{n+1-m}(C)$. With $p=n+1-i$ and $q=n+1-j$ this gives</p>
+  $$ -\lambda_{n+1-k}(A+B)\;\ge\;-\lambda_p(A)-\lambda_q(B),
+     \qquad k:=p+q-1\le n, $$
+  i.e. $\lambda_{p+q-n}(A+B)\le\lambda_p(A)+\lambda_q(B)$ whenever $p+q\ge n+1$. Renaming $p,q$ as $i,j$
+  gives (b).
+  <span class="qed">&#9633;</span>
+</div>
+
+<div class="remark">
+  <span class="label">Remark 12 (special cases).</span>
+  Taking $i=j=1$ in (a) recovers $\lambda_1(A+B)\ge\lambda_1(A)+\lambda_1(B)$; taking $i=j=n$ in (b)
+  recovers $\lambda_n(A+B)\le\lambda_n(A)+\lambda_n(B)$ (Theorem 10). Taking $B\succeq 0$ in (a) with
+  $j=1$ and arbitrary $i$ gives
+  $\lambda_i(A+B)\ge\lambda_i(A)+\lambda_1(B)\ge\lambda_i(A)$, which strengthens Theorem 8 from the extreme
+  eigenvalues to <i>all</i> eigenvalues.
+</div>
+
+<h3>4.5 Lipschitz continuity and a perturbation bound</h3>
+
+<div class="box">
+  <span class="label">Corollary 13.</span>
+  For all $A,B\in\mathcal{S}^n$ and every $i=1,\dots,n$,
+  $$ \bigl|\lambda_i(A)-\lambda_i(B)\bigr|\;\le\;\|A-B\|_{2}, $$
+  where $\|\cdot\|_2$ is the spectral (operator) norm.
+</div>
+
+<div class="proof">
+  <span class="label">Proof.</span>
+  Write $A=B+C$ with $C=A-B$. Taking $j=1$ in Weyl's inequality (a) gives
+  $\lambda_i(A)\ge\lambda_i(B)+\lambda_1(C)\ge\lambda_i(B)-\|C\|_2$, i.e.
+  $\lambda_i(A)-\lambda_i(B)\ge-\|A-B\|_2$. Interchanging $A$ and $B$ gives the reverse inequality.
+  <span class="qed">&#9633;</span>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s5">5. Differential consequences</h2>
+
+<h3>5.1 First differential</h3>
+
+<div class="box">
+  <span class="label">Theorem 14.</span>
+  If $\lambda_i(A)$ is a <i>simple</i> eigenvalue of $A\in\mathcal{S}^n$ with unit eigenvector $v_i$, then
+  $\lambda_i$ is differentiable at $A$ and
+  $$ d\lambda_i(A)[H]=v_i^{T}Hv_i, \qquad H\in\mathcal{S}^n. $$
+  Equivalently, the gradient of $\lambda_i$ on $\mathcal{S}^n$ with respect to the Frobenius inner product is
+  $$ \nabla\lambda_i(A)=v_iv_i^{T}. $$
+</div>
+
+<div class="proof">
+  <span class="label">Proof.</span>
+  For small $t$, let $\lambda(t)=\lambda_i(A+tH)$ and let $v(t)$ be the corresponding unit eigenvector with
+  $v(0)=v_i$. Differentiate $A(t)v(t)=\lambda(t)v(t)$ at $t=0$:
+  $$ Hv_i+A\dot v=\dot\lambda\,v_i+\lambda_i\dot v. $$
+  Taking the inner product with $v_i$, and using $Av_i=\lambda_i v_i$ together with
+  $v_i^{T}\dot v=0$ (obtained by differentiating $v^{T}v=1$), gives
+  $$ v_i^{T}Hv_i+\lambda_i\,v_i^{T}\dot v=\dot\lambda+\lambda_i\,v_i^{T}\dot v
+     \quad\Longrightarrow\quad
+     \dot\lambda=v_i^{T}Hv_i. $$
+  <span class="qed">&#9633;</span>
+</div>
+
+<h3>5.2 Second differential and the Hessian proof of concavity/convexity</h3>
+
+<div class="box">
+  <span class="label">Theorem 15.</span>
+  Under the hypotheses of Theorem 14,
+  $$ D^{2}\lambda_i(A)[H,H]
+     =2\sum_{m\neq i}\frac{(v_m^{T}Hv_i)^{2}}{\lambda_i(A)-\lambda_m(A)}. $$
+</div>
+
+<div class="proof">
+  <span class="label">Sketch of proof.</span>
+  Differentiate the eigenvector equation twice and project the resulting identity onto the remaining
+  eigenvectors $v_m$, $m\neq i$; the denominators $\lambda_i-\lambda_m$ arise from solving
+  $(A-\lambda_i I)\ddot v=(\dots)$ on the complement of $v_i$.
+  <span class="qed">&#9633;</span>
+</div>
+
+<div class="box">
+  <span class="label">Corollary 16.</span>
+  <ul>
+    <li>For $i=1$: all denominators $\lambda_1(A)-\lambda_m(A)$ ($m>1$) are negative, so
+        $D^{2}\lambda_1(A)[H,H]\le 0$. Hence $\lambda_1$ is <b>concave</b> on $\mathcal{S}^n$.</li>
+    <li>For $i=n$: all denominators $\lambda_n(A)-\lambda_m(A)$ ($m<n$) are positive, so
+        $D^{2}\lambda_n(A)[H,H]\ge 0$. Hence $\lambda_n$ is <b>convex</b> on $\mathcal{S}^n$.</li>
+  </ul>
+</div>
+
+<p class="small">Corollary 16 is the infinitesimal (Hessian) version of the global statement in Theorem 9.</p>
+
+<!-- ============================================================ -->
+<h2 id="s6">6. Summary table</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width:24%">Result</th>
+      <th style="width:44%">Statement</th>
+      <th style="width:32%">Derived from</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Rayleigh (Thm 4)</td>
+      <td>$\lambda_1=\min_{x\neq0}R_x$, $\ \lambda_n=\max_{x\neq0}R_x$</td>
+      <td>Orthogonal diagonalization</td>
+    </tr>
+    <tr>
+      <td>Sandwich (Cor 5)</td>
+      <td>$\lambda_1(A)\le R_x(A)\le\lambda_n(A)$ for all $x\neq0$</td>
+      <td>Rayleigh principle</td>
+    </tr>
+    <tr>
+      <td>Courant–Fischer (Thm 7)</td>
+      <td>$\lambda_j=\min_{\dim S=j}\max_{S}R_x=\max_{\dim T=n-j+1}\min_{T}R_x$</td>
+      <td>Dimension count</td>
+    </tr>
+    <tr>
+      <td>Cauchy interlacing (Cor, §3.6)</td>
+      <td>$\lambda_j(A)\le\lambda_j(U^{T}AU)\le\lambda_{j+n-k}(A)$ for $U^{T}U=I_k$</td>
+      <td>Thm 7, both forms</td>
+    </tr>
+    <tr>
+      <td>Monotonicity (Thm 8)</td>
+      <td>$B\succeq0\Rightarrow\lambda_1(A+B)\ge\lambda_1(A)$, $\lambda_n(A+B)\ge\lambda_n(A)$</td>
+      <td>Rayleigh + linearity of $R_x$</td>
+    </tr>
+    <tr>
+      <td>Concavity / convexity (Thm 9)</td>
+      <td>$\lambda_1$ concave, $\lambda_n$ convex as functions on $\mathcal{S}^n$</td>
+      <td>min/max of linear functionals</td>
+    </tr>
+    <tr>
+      <td>Additive bounds (Thm 10)</td>
+      <td>$\lambda_1(A+B)\ge\lambda_1(A)+\lambda_1(B)$,
+          $\lambda_n(A+B)\le\lambda_n(A)+\lambda_n(B)$</td>
+      <td>Rayleigh principle</td>
+    </tr>
+    <tr>
+      <td>Weyl (Thm 11)</td>
+      <td>$\lambda_{i+j-1}(A+B)\ge\lambda_i(A)+\lambda_j(B)$ for $i+j-1\le n$; and the dual inequality</td>
+      <td>Courant–Fischer</td>
+    </tr>
+    <tr>
+      <td>Lipschitz (Cor 13)</td>
+      <td>$|\lambda_i(A)-\lambda_i(B)|\le\|A-B\|_2$</td>
+      <td>Weyl (a) with $j=1$</td>
+    </tr>
+    <tr>
+      <td>Differential (Thm 14)</td>
+      <td>$d\lambda_i(A)[H]=v_i^{T}Hv_i$, $\ \nabla\lambda_i(A)=v_iv_i^{T}$</td>
+      <td>Eigenvalue equation</td>
+    </tr>
+    <tr>
+      <td>Hessian (Thm 15, Cor 16)</td>
+      <td>sign of $D^{2}\lambda_1\le0$, $D^{2}\lambda_n\ge0$</td>
+      <td>Second-order perturbation theory</td>
+    </tr>
+  </tbody>
+</table>
+
+<p class="small">For extensions to skew-symmetric and general real matrices, see §§8–9 below.</p>
+
+<!-- ============================================================ -->
+<h2 id="s7">7. On the question "is $\lambda_i$ linear?"</h2>
+
+<p>The precise answer is: <b>$\lambda_i$ is not linear in $A$</b> (see Remark 3). What the theory exploits —
+and what makes all the inequalities in §4 possible — is the following two-step structure.</p>
+
+<ol>
+  <li>For each fixed $x\neq 0$, the Rayleigh functional $R_x(\cdot)$ <b>is</b> a linear function of $A$
+      (Proposition 2).</li>
+  <li>$\lambda_1$ and $\lambda_n$ are the pointwise minimum and maximum of these linear functionals
+      (Theorem 4); the intermediate $\lambda_j$ are obtained by the Courant–Fischer min–max
+      (Theorem 7).</li>
+</ol>
+
+<p>This min–max-of-linear-functionals structure is the <b>quasilinearization</b> technique. Every inequality in
+§4 is then a corollary of the two elementary facts</p>
+$$ \min(f+g)\;\ge\;\min f+\min g,
+   \qquad
+   \max(f+g)\;\le\;\max f+\max g, $$
+<p>applied to the linear functionals $R_x$ (and, for Weyl's inequality, to the min–max form of
+Courant–Fischer).</p>
+
+<!-- ============================================================ -->
+<h2 id="s8">8. Extension I: antisymmetric (skew-symmetric) matrices</h2>
+
+<p>Now consider the Lie algebra of real skew-symmetric matrices
+$$ \mathfrak{so}(n)\;=\;\{\,A\in\mathbb{R}^{n\times n}\;:\;A^{T}=-A\,\}. $$
+The theory of §§1–7 does <b>not</b> apply directly, because the real Rayleigh quotient vanishes identically.
+The remedy is to pass to a complex Hermitian lift, and to use complex vectors. Every result of §§2–7 then
+has an exact analogue, but stated for the eigenvalues of the Hermitian lift $iA$ rather than of $A$ itself.</p>
+
+<h3>8.1 Basic structure of $\mathfrak{so}(n)$</h3>
+
+<div class="box">
+  <span class="label">Proposition 17.</span>
+  Let $A\in\mathfrak{so}(n)$. Then:
+  <ol type="a">
+    <li>$x^{T}Ax=0$ for all $x\in\mathbb{R}^n$ (the quadratic form of a skew-symmetric matrix is
+        identically zero).</li>
+    <li>All eigenvalues of $A$ are purely imaginary, and they come in conjugate pairs: if $i\alpha$ is an
+        eigenvalue, so is $-i\alpha=\overline{i\alpha}$. Hence the spectrum of $A$ has the form
+        $$ \{\,\pm i\alpha_1,\dots,\pm i\alpha_m,\;\underbrace{0,\dots,0}_{n-2m}\,\}, $$
+        with $\alpha_k\ge 0$.</li>
+    <li>$\operatorname{tr}(A)=0$ and $\operatorname{tr}(A^{2})=-\|A\|_{F}^{2}$.</li>
+    <li>$\det(A)=0$ if $n$ is odd; $\det(A)=\operatorname{pf}(A)^{2}\ge 0$ if $n$ is even, where
+        $\operatorname{pf}$ is the Pfaffian.</li>
+    <li>The spectral norm equals the largest singular value: $\|A\|_{2}=\max_k\alpha_k$. The Frobenius
+        norm satisfies $\|A\|_{F}^{2}=2\sum_k\alpha_k^{2}$.</li>
+    <li>$\operatorname{rank}(A)$ is even.</li>
+  </ol>
+</div>
+
+<div class="proof">
+  <span class="label">Sketch of proof.</span>
+  (a) $x^{T}Ax=(x^{T}Ax)^{T}=x^{T}A^{T}x=-x^{T}Ax$.
+  (b) $\overline{A}=A$, so the characteristic polynomial has real coefficients; hence the non-real
+  eigenvalues come in conjugate pairs. If $Av=\lambda v$, then
+  $\lambda v^{T}v=v^{T}Av=0$ ... more carefully: write $v=u+iw$ with $u,w$ real, and use
+  $\lambda=(v^{*}Av)/(v^{*}v)$, which is purely imaginary by (a).
+  (c) $\operatorname{tr}(A)=\operatorname{tr}(A^{T})=-\operatorname{tr}(A)$, so $\operatorname{tr}(A)=0$;
+  and $A^{2}=-A^{T}A$, so $\operatorname{tr}(A^{2})=-\operatorname{tr}(A^{T}A)=-\|A\|_{F}^{2}$.
+  (d) $\det(A)=\det(A^{T})=\det(-A)=(-1)^{n}\det(A)$, so $\det(A)=0$ for odd $n$. For even $n$,
+  $\det(A)=\operatorname{pf}(A)^{2}$ is the classical Pfaffian identity.
+  (e) The eigenvalues of $A^{T}A=-A^{2}$ are the squares of the eigenvalues of $A$, hence
+  $\alpha_k^{2}$ with multiplicity two for each $\pm i\alpha_k$ pair; the singular values of $A$ are
+  therefore $\alpha_k$, each repeated twice. Thus $\|A\|_{2}=\max_k\alpha_k$ and
+  $\|A\|_{F}^{2}=\sum_k \sigma_k^{2}=2\sum_k\alpha_k^{2}$.
+  (f) $\operatorname{rank}(A)=\operatorname{rank}(A^{T}A)=\#\{\text{nonzero singular values}\}=2m$, even.
+  <span class="qed">&#9633;</span>
+</div>
+
+<h3>8.2 The real Rayleigh quotient is trivial</h3>
+
+<div class="box">
+  <span class="label">Proposition 18.</span>
+  For $A\in\mathfrak{so}(n)$ and every real $x\neq 0$,
+  $$ R_x(A)\;=\;\frac{x^{T}Ax}{x^{T}x}\;=\;0. $$
+  Consequently the real Rayleigh principle carries no eigenvalue information for $A$.
+</div>
+
+<div class="proof">
+  <span class="label">Proof.</span>
+  Immediate from Proposition 17(a). <span class="qed">&#9633;</span>
+</div>
+
+<h3>8.3 The Hermitian lift</h3>
+
+<p>Define the <b>Hermitian lift</b>
+$$ H_A\;:=\;iA\;\in\;\mathbb{C}^{n\times n}. $$
+Since $A$ is real and skew-symmetric,
+$$ H_A^{*}\;=\;\overline{(iA)}^{T}\;=\;(-iA)^{T}\;=\;-iA^{T}\;=\;-i(-A)\;=\;iA\;=\;H_A, $$
+so $H_A$ is Hermitian. Its eigenvalues are real; explicitly, if $A$ has eigenvalues $\pm i\alpha_k$, then
+$H_A$ has eigenvalues $\pm\alpha_k$.</p>
+
+<div class="box">
+  <span class="label">Proposition 19.</span>
+  Let $A\in\mathfrak{so}(n)$ and $H_A=iA$. Denote the eigenvalues of $H_A$ ordered increasingly by
+  $$ \lambda_1(H_A)\;\le\;\lambda_2(H_A)\;\le\;\cdots\;\le\;\lambda_n(H_A). $$
+  Then:
+  <ol type="a">
+    <li>$\lambda_k(H_A)\in\mathbb{R}$ for all $k$.</li>
+    <li>$\lambda_k(H_A)=-\lambda_{n+1-k}(H_A)$ (the spectrum is symmetric about $0$).</li>
+    <li>$\lambda_1(H_A)=-\|A\|_{2}$, $\ \lambda_n(H_A)=\|A\|_{2}$.</li>
+    <li>$H_A$ is never positive semidefinite unless $A=0$.</li>
+  </ol>
+</div>
+
+<div class="proof">
+  <span class="label">Proof.</span>
+  (a) Hermitian matrices have real eigenvalues.
+  (b) The eigenvalues of $H_A$ are $\pm\alpha_k$ from Proposition 17(b), with multiplicity; they are
+  therefore symmetric about $0$.
+  (c) $\lambda_n(H_A)=\max_k\alpha_k=\|A\|_2$ and $\lambda_1(H_A)=\min_k(-\alpha_k)=-\|A\|_2$.
+  (d) If $H_A\succeq 0$, then all eigenvalues of $H_A$ are $\ge 0$. By (b) the spectrum is symmetric about
+  $0$, so all eigenvalues must be $0$. Then $H_A$ is nilpotent; being Hermitian it is diagonalizable, so
+  $H_A=0$, hence $A=0$.
+  <span class="qed">&#9633;</span>
+</div>
+
+<div class="remark">
+  <span class="label">Remark 20 (what the lift does and does not do).</span>
+  The map $A\mapsto iA$ is a linear isomorphism from $\mathfrak{so}(n)$ onto the set of purely imaginary
+  Hermitian matrices (Hermitian matrices with zero diagonal and purely imaginary off-diagonal entries).
+  It preserves all norms: $\|iA\|_2=\|A\|_2$ and $\|iA\|_F=\|A\|_F$. But the eigenvalues it produces
+  ($\pm\alpha_k$) are <b>not</b> the eigenvalues of $A$ ($\pm i\alpha_k$). Every inequality below is
+  therefore a statement about $A$ only after translating back via $\lambda_k(A)=-i\,\lambda_k(H_A)$.
+</div>
+
+<h3>8.4 The complex Rayleigh functional</h3>
+
+<div class="box">
+  <span class="label">Definition 21 (complex Rayleigh functional).</span>
+  For $A\in\mathfrak{so}(n)$ and $x\in\mathbb{C}^{n}\setminus\{0\}$, define
+  $$ \rho_A(x)\;:=\;\frac{x^{*}(iA)x}{x^{*}x}. $$
+  Since $iA$ is Hermitian, $\rho_A(x)\in\mathbb{R}$.
+</div>
+
+<div class="box">
+  <span class="label">Proposition 22.</span>
+  Let $A\in\mathfrak{so}(n)$ and write $x=u+iv$ with $u,v\in\mathbb{R}^n$ and $(u,v)\neq(0,0)$. Then
+  $$ \rho_A(x)\;=\;\frac{-2\,u^{T}Av}{\|u\|^{2}+\|v\|^{2}}. $$
+  In particular:
+  <ol type="a">
+    <li>$\rho_A(x)=0$ for every real $x\neq 0$.</li>
+    <li>For fixed $u,v$, $\rho_A(x)$ is linear in $A$.</li>
+    <li>$\rho_A(x)$ ranges over $[-\|A\|_2,\|A\|_2]$ as $x$ ranges over $\mathbb{C}^n\setminus\{0\}$.</li>
+  </ol>
+</div>
+
+<div class="proof">
+  <span class="label">Proof.</span>
+  Compute directly:
+  $$ x^{*}(iA)x\;=\;i(u-iv)^{T}A(u+iv)\;=\;i\bigl(u^{T}Au+i u^{T}Av-i v^{T}Au+v^{T}Av\bigr). $$
+  Since $A$ is skew-symmetric, $u^{T}Au=v^{T}Av=0$ and $v^{T}Au=-u^{T}Av$. Hence
+  $$ x^{*}(iA)x\;=\;i\bigl(2i\,u^{T}Av\bigr)\;=\;-2\,u^{T}Av. $$
+  Dividing by $x^{*}x=\|u\|^{2}+\|v\|^{2}$ gives the formula.
+  (a) If $v=0$ the numerator is $0$.
+  (b) $u^{T}Av$ is linear in $A$.
+  (c) Maximizing $u^{T}Av$ over unit vectors $u,v$ gives $\|A\|_2$; minimizing gives $-\|A\|_2$.
+  <span class="qed">&#9633;</span>
+</div>
+
+<h3>8.5 Rayleigh principle for skew-symmetric matrices</h3>
+
+<div class="box">
+  <span class="label">Theorem 23.</span>
+  Let $A\in\mathfrak{so}(n)$ and $H_A=iA$. Then
+  $$ \lambda_1(H_A)\;=\;\min_{x\in\mathbb{C}^n\setminus\{0\}}\rho_A(x)\;=\;-\|A\|_{2},
+     \qquad
+     \lambda_n(H_A)\;=\;\max_{x\in\mathbb{C}^n\setminus\{0\}}\rho_A(x)\;=\;\|A\|_{2}. $$
+</div>
+
+<div class="proof">
+  <span class="label">Proof.</span>
+  This is Rayleigh's principle for the Hermitian matrix $H_A$, applied over complex vectors. Since $H_A$ is
+  Hermitian, its eigenvalues are real and its eigenvectors may be taken in $\mathbb{C}^n$. The
+  identification $\lambda_1(H_A)=-\|A\|_2$, $\lambda_n(H_A)=\|A\|_2$ follows from Proposition 19(c).
+  <span class="qed">&#9633;</span>
+</div>
+
+<div class="remark">
+  <span class="label">Remark 24 (real vs. complex).</span>
+  Over real vectors, $\rho_A(x)\equiv 0$ (Proposition 22(a)), so the trivial bound
+  $0\le\rho_A(x)\le 0$ is all that is available. Complexification is therefore <b>essential</b>: it is the
+  imaginary part of $x$ that probes the eigenvalue spectrum of $A$. This is a structural difference from
+  the symmetric case of §§1–7, where real vectors suffice.
+</div>
+
+<h3>8.6 Courant–Fischer and Weyl for skew-symmetric matrices</h3>
+
+<div class="box">
+  <span class="label">Theorem 25 (Courant–Fischer for $\mathfrak{so}(n)$).</span>
+  Let $A\in\mathfrak{so}(n)$ and $j\in\{1,\dots,n\}$. Then
+  $$ \lambda_j(H_A)
+     \;=\;\min_{\substack{S\subseteq\mathbb{C}^n\\ \dim_{\mathbb{C}}S=j}}
+         \max_{\substack{x\in S\\ x\neq 0}}\rho_A(x)
+     \;=\;\max_{\substack{T\subseteq\mathbb{C}^n\\ \dim_{\mathbb{C}}T=n-j+1}}
+         \min_{\substack{x\in T\\ x\neq 0}}\rho_A(x), $$
+  where the subspaces are complex.
+</div>
+
+<div class="proof">
+  <span class="label">Proof.</span>
+  Apply Theorem 7 to the Hermitian matrix $H_A=iA$, with complex subspaces and the Hermitian inner product
+  $x^{*}y$. All arguments carry over because Hermitian matrices admit an orthonormal eigenbasis in
+  $\mathbb{C}^n$ and the Rayleigh quotient is real.
+  <span class="qed">&#9633;</span>
+</div>
+
+<div class="box">
+  <span class="label">Theorem 26 (Weyl for $\mathfrak{so}(n)$).</span>
+  Let $A,B\in\mathfrak{so}(n)$ and $i,j\in\{1,\dots,n\}$.
+  <ol type="a">
+    <li>If $i+j-1\le n$, then $\displaystyle \lambda_{i+j-1}\!\bigl(i(A+B)\bigr)\;\ge\;\lambda_i(iA)+\lambda_j(iB)$.</li>
+    <li>If $i+j\ge n+1$, then $\displaystyle \lambda_{i+j-n}\!\bigl(i(A+B)\bigr)\;\le\;\lambda_i(iA)+\lambda_j(iB)$.</li>
+  </ol>
+  Equivalently, in terms of the imaginary parts of eigenvalues of $A$:
+  $$ \max\bigl\{|\operatorname{Im}\lambda(A+B)|\bigr\}\;\le\;\max\{|\operatorname{Im}\lambda(A)|\}+\max\{|\operatorname{Im}\lambda(B)|\}. $$
+</div>
+
+<div class="proof">
+  <span class="label">Proof.</span>
+  Apply Theorem 11 to the Hermitian matrices $H_A=iA$, $H_B=iB$; note that
+  $H_A+H_B=i(A+B)=H_{A+B}$. For the second assertion, take $i=n$, $j=1$ in (a):
+  $\lambda_n(i(A+B))\ge\lambda_n(iA)+\lambda_1(iB)=\|A\|_2-\|B\|_2$, and similarly with the roles
+  reversed. Combined with the upper bound $\lambda_n(i(A+B))\le\|A\|_2+\|B\|_2$ from (a) with
+  $i=n$, $j=n$ (using $\lambda_{2n-1}$ which is vacuous... more simply use subadditivity of $\|\cdot\|_2$),
+  this gives $\bigl|\|A+B\|_2-\|A\|_2\bigr|\le\|B\|_2$, and $\|A+B\|_2\le\|A\|_2+\|B\|_2$. Since
+  $\|A\|_2=\max\{|\operatorname{Im}\lambda(A)|\}$, the stated bound follows.
+  <span class="qed">&#9633;</span>
+</div>
+
+<h3>8.7 Monotonicity degenerates</h3>
+
+<div class="box">
+  <span class="label">Remark 27 (the PSD cone in $\mathfrak{so}(n)$ is trivial).</span>
+  By Proposition 19(d), the only $A\in\mathfrak{so}(n)$ with $iA\succeq 0$ is $A=0$. Consequently the
+  Löwner-style monotonicity of Theorem 8 has <b>no nontrivial analogue</b> for skew-symmetric matrices: for
+  $A,B\in\mathfrak{so}(n)$, the condition $i(A-B)\succeq 0$ forces $A=B$.
+</div>
+
+<p>The monotonicity of Theorem 8 is thus special to the symmetric case, where the PSD cone is a full-dimensional
+proper cone. For skew-symmetric matrices one can instead use the metric inequalities of Theorem 26
+(spectral-norm subadditivity and reverse triangle).</p>
+
+<h3>8.8 Summary for skew-symmetric matrices</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width:30%">Result</th>
+      <th style="width:45%">Skew-symmetric statement</th>
+      <th style="width:25%">Lifted symmetric result</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Rayleigh (Thm 23)</td>
+      <td>$\lambda_1(iA)=-\|A\|_2$, $\lambda_n(iA)=\|A\|_2$ (complex $x$)</td>
+      <td>Thm 4 applied to $H_A=iA$</td>
+    </tr>
+    <tr>
+      <td>Courant–Fischer (Thm 25)</td>
+      <td>Complex subspaces in $\mathbb{C}^n$</td>
+      <td>Thm 7 applied to $H_A$</td>
+    </tr>
+    <tr>
+      <td>Weyl (Thm 26)</td>
+      <td>$\lambda_{i+j-1}(i(A+B))\ge\lambda_i(iA)+\lambda_j(iB)$</td>
+      <td>Thm 11 applied to $H_A,H_B$</td>
+    </tr>
+    <tr>
+      <td>Additive spectral-norm bound</td>
+      <td>$\|A+B\|_2\le\|A\|_2+\|B\|_2$, $\ \|A+B\|_2\ge\|A\|_2-\|B\|_2$</td>
+      <td>Weyl + subadditivity</td>
+    </tr>
+    <tr>
+      <td>Monotonicity</td>
+      <td>Vacuous: $i(A-B)\succeq 0\Rightarrow A=B$</td>
+      <td>Thm 8 degenerates</td>
+    </tr>
+    <tr>
+      <td>Real Rayleigh quotient</td>
+      <td>$\equiv 0$ identically</td>
+      <td>No real analogue</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="s9">9. Extension II: all real $n\times n$ matrices</h2>
+
+<p>Now let $M\in\mathbb{R}^{n\times n}$ be arbitrary. Its eigenvalues may be complex, its symmetric part
+controls the real Rayleigh quotient, and its skew-symmetric part controls the imaginary part of the numerical
+range. The clean global theory of §§1–7 breaks down in several precise ways, which we record.</p>
+
+<h3>9.1 Symmetric / skew decomposition</h3>
+
+<div class="box">
+  <span class="label">Definition 28 (symmetric and skew-symmetric parts).</span>
+  For $M\in\mathbb{R}^{n\times n}$ define
+  $$ S_M\;:=\;\frac{M+M^{T}}{2}\;\in\;\mathcal{S}^n,
+     \qquad
+     K_M\;:=\;\frac{M-M^{T}}{2}\;\in\;\mathfrak{so}(n). $$
+  Then $M=S_M+K_M$, and this decomposition is unique. The map $M\mapsto(S_M,K_M)$ is a linear isomorphism
+  from $\mathbb{R}^{n\times n}$ onto $\mathcal{S}^n\times\mathfrak{so}(n)$.
+</div>
+
+<h3>9.2 The real Rayleigh quotient sees only the symmetric part</h3>
+
+<div class="box">
+  <span class="label">Proposition 29.</span>
+  For every $M\in\mathbb{R}^{n\times n}$ and every real $x\neq 0$,
+  $$ \frac{x^{T}Mx}{x^{T}x}\;=\;\frac{x^{T}S_Mx}{x^{T}x},
+     \qquad
+     \lambda_1(S_M)\;\le\;\frac{x^{T}Mx}{x^{T}x}\;\le\;\lambda_n(S_M). $$
+  In particular, if $S_M=0$ (i.e. $M$ is skew-symmetric), the real Rayleigh quotient vanishes identically.
+</div>
+
+<div class="proof">
+  <span class="label">Proof.</span>
+  For real $x$, $x^{T}K_Mx=0$ by Proposition 17(a), so $x^{T}Mx=x^{T}S_Mx$. The double inequality is
+  Corollary 5 applied to $S_M$.
+  <span class="qed">&#9633;</span>
+</div>
+
+<div class="remark">
+  <span class="label">Remark 30 (interpretation).</span>
+  The real quadratic form — hence the entire real Rayleigh quotient — is blind to the skew-symmetric part
+  $K_M$. Any information about $K_M$ or about non-real eigenvalues of $M$ requires complex vectors. This is
+  exactly the same phenomenon as in §8, now in a mixed setting.
+</div>
+
+<h3>9.3 Complex numerical range</h3>
+
+<div class="box">
+  <span class="label">Definition 31 (numerical range).</span>
+  For $M\in\mathbb{R}^{n\times n}$ define
+  $$ W(M)\;:=\;\left\{\,\frac{v^{*}Mv}{v^{*}v}\;:\;v\in\mathbb{C}^n\setminus\{0\}\,\right\}\;\subseteq\;\mathbb{C}. $$
+  $W(M)$ is called the <b>field of values</b> or <b>numerical range</b> of $M$.
+</div>
+
+<div class="box">
+  <span class="label">Theorem 32 (Toeplitz–Hausdorff and the rectangle bound).</span>
+  <ol type="a">
+    <li>$W(M)$ is a compact convex subset of $\mathbb{C}$.</li>
+    <li>For $M=S_M+K_M$ and $v\in\mathbb{C}^n\setminus\{0\}$,
+        $$ \operatorname{Re}\frac{v^{*}Mv}{v^{*}v}\in[\lambda_1(S_M),\lambda_n(S_M)],
+           \qquad
+           \left|\operatorname{Im}\frac{v^{*}Mv}{v^{*}v}\right|\le\|K_M\|_2. $$
+    </li>
+    <li>Hence
+        $$ W(M)\;\subseteq\;[\lambda_1(S_M),\lambda_n(S_M)]\;+\;i\,[-\|K_M\|_2,\|K_M\|_2], $$
+        a rectangle in $\mathbb{C}$.
+    </li>
+  </ol>
+</div>
+
+<div class="proof">
+  <span class="label">Proof.</span>
+  (a) Compactness is immediate from $v^{*}v=1$; convexity is the Toeplitz–Hausdorff theorem.
+  (b) For $v\in\mathbb{C}^n$, write $M=S_M+K_M$. Then
+  $$ \frac{v^{*}Mv}{v^{*}v}=\frac{v^{*}S_Mv}{v^{*}v}+\frac{v^{*}K_Mv}{v^{*}v}. $$
+  The first term is real and, by Theorem 4 applied to the Hermitian matrix $S_M$, lies in
+  $[\lambda_1(S_M),\lambda_n(S_M)]$. The second term is purely imaginary (since $K_M$ is skew-symmetric
+  and $\overline{v^{*}K_Mv}=-v^{*}K_Mv$... equivalently $iK_M$ is Hermitian, and
+  $\operatorname{Im}(v^{*}K_Mv/v^{*}v)=v^{*}(iK_M)v/v^{*}v\in[-\|K_M\|_2,\|K_M\|_2]$ by Theorem 4 applied
+  to the Hermitian matrix $iK_M$).
+  (c) This is just a restatement of (b).
+  <span class="qed">&#9633;</span>
+</div>
+
+<h3>9.4 Eigenvalue localization</h3>
+
+<div class="box">
+  <span class="label">Corollary 33 (eigenvalue bounds).</span>
+  Let $M\in\mathbb{R}^{n\times n}$ and let $\lambda$ be any eigenvalue of $M$. Then
+  $$ \lambda_1(S_M)\;\le\;\operatorname{Re}\lambda\;\le\;\lambda_n(S_M),
+     \qquad
+     |\operatorname{Im}\lambda|\;\le\;\|K_M\|_2, $$
+  $$ |\lambda|\;\le\;\|M\|_2\;\le\;\|S_M\|_2+\|K_M\|_2,
+     \qquad
+     |\lambda|\;\le\;\sqrt{\|S_M\|_2^{2}+\|K_M\|_2^{2}}. $$
+</div>
+
+<div class="proof">
+  <span class="label">Proof.</span>
+  If $Mv=\lambda v$ with $v\neq 0$, then $\lambda=v^{*}Mv/v^{*}v\in W(M)$; now apply Theorem 32(b). For
+  the modulus bound, $|\lambda|\le\|M\|_2$ is the standard spectral-radius inequality, and
+  $\|M\|_2\le\|S_M\|_2+\|K_M\|_2$ is the triangle inequality. Finally
+  $(\operatorname{Re}\lambda)^{2}\le\|S_M\|_2^{2}$ and $(\operatorname{Im}\lambda)^{2}\le\|K_M\|_2^{2}$, so
+  $|\lambda|^{2}\le\|S_M\|_2^{2}+\|K_M\|_2^{2}$.
+  <span class="qed">&#9633;</span>
+</div>
+
+<h3>9.5 Bounds on the spectral abscissa and the real-part minimum</h3>
+
+<div class="box">
+  <span class="label">Proposition 34.</span>
+  Define
+  $$ \beta(M)\;:=\;\min_{\lambda\in\sigma(M)}\operatorname{Re}\lambda,
+     \qquad
+     \alpha(M)\;:=\;\max_{\lambda\in\sigma(M)}\operatorname{Re}\lambda. $$
+  Then
+  $$ \lambda_1(S_M)\;\le\;\beta(M)\;\le\;\alpha(M)\;\le\;\lambda_n(S_M). $$
+  Both bounds are sharp when $K_M=0$ (i.e. $M$ symmetric); they are generally <b>not</b> sharp.
+</div>
+
+<div class="proof">
+  <span class="label">Proof.</span>
+  The inequalities follow immediately from Corollary 33. Sharpness when $K_M=0$: then
+  $S_M=M$, so $\beta(M)=\lambda_1(M)=\lambda_1(S_M)$ and $\alpha(M)=\lambda_n(M)=\lambda_n(S_M)$.
+  <span class="qed">&#9633;</span>
+</div>
+
+<div class="box">
+  <span class="label">Example 35 (non-sharpness).</span>
+  Take
+  $$ M=\begin{pmatrix}0&10\\0&0\end{pmatrix}.
+  $$
+  Then $M$ is nilpotent, so $\sigma(M)=\{0\}$ and $\alpha(M)=\beta(M)=0$. Its symmetric part is
+  $S_M=\begin{pmatrix}0&5\\5&0\end{pmatrix}$, with eigenvalues $\pm 5$, so $\lambda_n(S_M)=5$. Thus the
+  bound $0\le 5$ is strict: the symmetric part carries no information about the spectrum of this nilpotent
+  matrix beyond a loose confinement.
+</div>
+
+<h3>9.6 Additive bounds via the symmetric part</h3>
+
+<div class="box">
+  <span class="label">Theorem 36.</span>
+  For $M,N\in\mathbb{R}^{n\times n}$,
+  $$ \lambda_1(S_{M+N})\;\ge\;\lambda_1(S_M)+\lambda_1(S_N),
+     \qquad
+     \lambda_n(S_{M+N})\;\le\;\lambda_n(S_M)+\lambda_n(S_N). $$
+  Consequently
+  $$ \beta(M+N)\;\ge\;\lambda_1(S_M)+\lambda_1(S_N),
+     \qquad
+     \alpha(M+N)\;\le\;\lambda_n(S_M)+\lambda_n(S_N). $$
+</div>
+
+<div class="proof">
+  <span class="label">Proof.</span>
+  Since $S_{M+N}=S_M+S_N$, apply Theorem 10 to the symmetric matrices $S_M,S_N$. The second line then
+  follows from Proposition 34.
+  <span class="qed">&#9633;</span>
+</div>
+
+<h3>9.7 What fails for general real matrices</h3>
+
+<div class="remark">
+  <span class="label">Remark 37 (three failures of the symmetric theory).</span>
+  <ol type="a">
+    <li><b>No exact Rayleigh principle for eigenvalues.</b>
+        The real Rayleigh quotient only sees $S_M$, and the complex numerical range only gives
+        confinement of the spectrum, not exact formulas.</li>
+    <li><b>$\alpha(M)$ is not convex.</b>
+        Take $M_1=\begin{pmatrix}1&1\\0&1\end{pmatrix}$ and $M_2=\begin{pmatrix}1&0\\1&1\end{pmatrix}$;
+        both have spectrum $\{1,1\}$, so $\alpha(M_1)=\alpha(M_2)=1$. Their average is
+        $\tfrac12(M_1+M_2)=\begin{pmatrix}1&1/2\\1/2&1\end{pmatrix}$ (symmetric), with eigenvalues
+        $3/2$ and $1/2$, so $\alpha\bigl(\tfrac12(M_1+M_2)\bigr)=3/2$. Since
+        $3/2>1=\tfrac12\alpha(M_1)+\tfrac12\alpha(M_2)$, the function $\alpha$ is <b>not convex</b> on
+        $\mathbb{R}^{n\times n}$.</li>
+    <li><b>No monotonicity of $\operatorname{Re}\lambda$ under a partial order.</b>
+        For symmetric matrices, $A\preceq B$ (i.e. $B-A\succeq 0$) implies
+        $\lambda_i(A)\le\lambda_i(B)$ (Theorem 8). For general real matrices no analogous partial order
+        exists that produces a pointwise monotone ordering of $\operatorname{Re}\lambda$.</li>
+  </ol>
+</div>
+
+<div class="box">
+  <span class="label">Counterexample to convexity of $\alpha$ (proof of Remark 37(b)).</span>
+  Let $M_1,M_2$ be as above. Then
+  $$ \sigma(M_1)=\sigma(M_2)=\{1\}, \qquad \alpha(M_1)=\alpha(M_2)=1, $$
+  while
+  $$ \sigma\!\left(\tfrac{M_1+M_2}{2}\right)=\left\{\tfrac32,\tfrac12\right\},
+     \qquad
+     \alpha\!\left(\tfrac{M_1+M_2}{2}\right)=\tfrac32. $$
+  Hence $\alpha\bigl(\tfrac12(M_1+M_2)\bigr)=\tfrac32>\tfrac12\bigl(\alpha(M_1)+\alpha(M_2)\bigr)=1$,
+  so $\alpha$ is not convex. This contrasts with the symmetric case, where
+  $\lambda_n(A)=\max_{x}R_x(A)$ is convex by Theorem 9.
+</div>
+
+<div class="remark">
+  <span class="label">Remark 38 (why convexity fails).</span>
+  For symmetric $A$, $\lambda_n(A)=\max_{x}R_x(A)$ is a supremum of <i>linear</i> functionals of $A$, hence
+  convex. For general $M$, $\alpha(M)=\max_{\lambda\in\sigma(M)}\operatorname{Re}\lambda$ is a supremum
+  over <i>eigenvalues</i>, not over $x$; the eigenvalues of $M$ are nonlinear (algebraic) functions of $M$,
+  and the supremum over this nonlinear set need not be convex. The failure is therefore structural, not an
+  artifact of a poor bound.
+</div>
+
+<h3>9.8 Special structured classes</h3>
+
+<div class="box">
+  <span class="label">Proposition 39 (normal matrices).</span>
+  Suppose $M\in\mathbb{R}^{n\times n}$ is <b>normal</b>, i.e. $MM^{T}=M^{T}M$. Then the symmetric and
+  skew-symmetric parts $S_M$ and $K_M$ commute, and $M$ is unitarily diagonalizable over $\mathbb{C}$.
+  The eigenvalues of $M$ are
+  $$ \lambda\;=\;\sigma+i\tau,
+     \qquad
+     \sigma\in\sigma(S_M),\quad \tau\in\sigma(-iK_M)\;\subseteq\;\mathbb{R}, $$
+  with $\sigma$ and $\tau$ paired along a common orthonormal eigenbasis. In particular,
+  $$ |\sigma|\;\le\;\|S_M\|_2,
+     \qquad
+     |\tau|\;\le\;\|K_M\|_2,
+     \qquad
+     |\lambda|\;\le\;\sqrt{\|S_M\|_2^{2}+\|K_M\|_2^{2}}, $$
+  and the numerical range satisfies $W(M)=\operatorname{conv}\sigma(M)$ (the convex hull of the spectrum).
+</div>
+
+<div class="proof">
+  <span class="label">Proof.</span>
+  Write $M=S_M+K_M$ and $M^{T}=S_M-K_M$. Then
+  $$ MM^{T}=S_M^{2}-K_M^{2}+S_MK_M-K_MS_M, \qquad
+     M^{T}M=S_M^{2}-K_M^{2}+K_MS_M-S_MK_M. $$
+  Equality gives $S_MK_M=K_MS_M$. Since $S_M$ is real symmetric and $K_M$ real skew-symmetric (both normal
+  and commuting), they are simultaneously unitarily diagonalizable over $\mathbb{C}$: there exists a
+  unitary $U$ with $U^{*}S_MU=\operatorname{diag}(\sigma_1,\dots,\sigma_n)$ (real) and
+  $U^{*}K_MU=\operatorname{diag}(i\tau_1,\dots,i\tau_n)$ (purely imaginary, $\tau_j$ real). Then
+  $U^{*}MU=\operatorname{diag}(\sigma_j+i\tau_j)$, and the spectrum of $M$ is as claimed. The norm bounds
+  follow from $|\sigma_j|\le\|S_M\|_2$ and $|\tau_j|\le\|K_M\|_2$. The identity $W(M)=\operatorname{conv}\sigma(M)$
+  is the standard characterization of normal matrices.
+  <span class="qed">&#9633;</span>
+</div>
+
+<div class="box">
+  <span class="label">Proposition 40 (positive definite case).</span>
+  If $S_M\succ 0$ (i.e. $M$ is "positive definite" in the sense that its symmetric part is positive
+  definite), then every eigenvalue $\lambda$ of $M$ satisfies $\operatorname{Re}\lambda\ge\lambda_1(S_M)>0$:
+  the spectrum of $M$ lies strictly in the open right half-plane. In particular, $M$ is a <i>positive stable</i>
+  matrix. Conversely, if $\operatorname{Re}\lambda>0$ for all eigenvalues $\lambda$ of $M$, then
+  $\lambda_n(S_M)>0$ but $S_M$ need not be positive definite.
+</div>
+
+<div class="proof">
+  <span class="label">Proof.</span>
+  The first assertion is Corollary 33 with $\lambda_1(S_M)>0$. The converse requires only
+  $\lambda_n(S_M)\ge\operatorname{Re}\lambda>0$ for some eigenvalue; it does not force
+  $\lambda_1(S_M)>0$.
+  <span class="qed">&#9633;</span>
+</div>
+
+<h3>9.9 Frobenius and trace identities</h3>
+
+<div class="box">
+  <span class="label">Proposition 41.</span>
+  For $M\in\mathbb{R}^{n\times n}$ with $M=S_M+K_M$:
+  <ol type="a">
+    <li>$\|M\|_F^{2}=\|S_M\|_F^{2}+\|K_M\|_F^{2}$ (orthogonal decomposition).</li>
+    <li>$\operatorname{tr}(M)=\operatorname{tr}(S_M)$ and $\operatorname{tr}(K_M)=0$.</li>
+    <li>$\operatorname{tr}(M^{2})=\|S_M\|_F^{2}-\|K_M\|_F^{2}$.</li>
+    <li>$\det(M)$ has no general decomposition in terms of $S_M$ and $K_M$ alone; in particular
+        $\det(M)$ need not equal $\det(S_M)$ (Example 35: $\det M=0$, $\det S_M=-25$).</li>
+  </ol>
+</div>
+
+<div class="proof">
+  <span class="label">Proof.</span>
+  (a) $\langle S_M,K_M\rangle_F=\operatorname{tr}(S_MK_M)=0$ because $S_M$ is symmetric and $K_M$ is
+  skew-symmetric. Hence $\|M\|_F^{2}=\|S_M\|_F^{2}+\|K_M\|_F^{2}$.
+  (b) Immediate from $\operatorname{tr}(K_M)=0$.
+  (c) $\operatorname{tr}(M^{2})=\operatorname{tr}(S_M^{2})+\operatorname{tr}(S_MK_M+K_MS_M)+\operatorname{tr}(K_M^{2})$;
+  the middle term vanishes by the orthogonality of (a), and $\operatorname{tr}(K_M^{2})=-\|K_M\|_F^{2}$ by
+  Proposition 17(c).
+  (d) Example 35: $M$ is nilpotent so $\det M=0$, while $S_M$ has eigenvalues $\pm 5$ so $\det S_M=-25$.
+  <span class="qed">&#9633;</span>
+</div>
+
+<h3>9.10 Summary table for general real matrices</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width:26%">Class of $M$</th>
+      <th style="width:44%">Spectral confinement</th>
+      <th style="width:30%">Controlling object</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>$M$ symmetric ($K_M=0$)</td>
+      <td>$\lambda_i\in[\lambda_1(S_M),\lambda_n(S_M)]$; exact via Theorem 4</td>
+      <td>Rayleigh quotient on $\mathbb{R}^n$</td>
+    </tr>
+    <tr>
+      <td>$M$ skew-symmetric ($S_M=0$)</td>
+      <td>$\operatorname{Re}\lambda=0$, $|\operatorname{Im}\lambda|\le\|K_M\|_2$; exact via Theorem 23</td>
+      <td>Hermitian lift $iK_M$, complex vectors</td>
+    </tr>
+    <tr>
+      <td>$M$ normal</td>
+      <td>$\lambda=\sigma+i\tau$, $\sigma\in\sigma(S_M)$, $\tau\in\sigma(-iK_M)$; $W(M)=\operatorname{conv}\sigma(M)$</td>
+      <td>Simultaneous diagonalization of $S_M,K_M$</td>
+    </tr>
+    <tr>
+      <td>$M$ positive definite ($S_M\succ 0$)</td>
+      <td>$\operatorname{Re}\lambda>0$ for all $\lambda$</td>
+      <td>Symmetric part alone</td>
+    </tr>
+    <tr>
+      <td>$M$ arbitrary</td>
+      <td>$\operatorname{Re}\lambda\in[\lambda_1(S_M),\lambda_n(S_M)]$, $|\operatorname{Im}\lambda|\le\|K_M\|_2$, $|\lambda|\le\|M\|_2$</td>
+      <td>Rectangle bound from $S_M$ and $K_M$</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="remark">
+  <span class="label">Remark 42 (the moral).</span>
+  The symmetric theory of §§1–7 is the "exact" case: the eigenvalues are <i>equal</i> to the extrema of a
+  family of linear functionals, because the eigenvectors can be chosen real and orthonormal. For skew-symmetric
+  matrices, the exact theory survives after complexification and passing to the Hermitian lift $iA$. For general
+  real matrices, only <i>confinement</i> survives: the symmetric part controls real parts, the skew-symmetric
+  part controls imaginary parts, and the exact eigenvalue locations are algebraic (nonlinear, non-convex)
+  functions of both.
+</div>
+
+<hr style="border:none; border-top:1px solid var(--rule); margin:3rem 0 1rem;">
+<p class="small">Prepared as a self-contained reference on matrix differential calculus and eigenvalue inequalities
+in the style of Magnus &amp; Neudecker, <i>Matrix Differential Calculus with Applications in Statistics and Econometrics</i>.</p>
+
+</main>
+</body>
+</html>
