@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maxima and Minima of ax² + bxy + cy²</title>
+<style>
+:root{--bg:#0b3d1c;--panel:#0f4a24;--chalk:#f3f1e7;--dim:#b9d1bf;--yellow:#f2e06b;--orange:#f0a35c;--pink:#e58bd8;--blue:#7fd3f0;--red:#ff8a80;--rule:#2f6b43}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--chalk);font:19px/1.7 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+main{max-width:780px;margin:0 auto;padding:48px 22px 90px}
+h1{font-size:2.05rem;line-height:1.25;margin:0 0 .3em;font-weight:600}
+h2{font-size:1.45rem;margin:2.4em 0 .6em;padding-bottom:.25em;border-bottom:1px solid var(--rule);color:var(--yellow);font-weight:600}
+h3{font-size:1.1rem;margin:1.6em 0 .3em;color:var(--blue);font-weight:600}
+p{margin:.7em 0}
+.sub{color:var(--dim)}
+nav{background:var(--panel);border-left:3px solid var(--yellow);padding:.7em 1.1em;margin:1.4em 0}
+nav a{color:var(--chalk);text-decoration:none;display:block;padding:.1em 0}
+nav a:hover,nav a:focus{color:var(--yellow);text-decoration:underline}
+.def,.thm,.lem,.note,.ex{padding:.9em 1.2em;margin:1.2em 0;background:var(--panel)}
+.def{border-left:3px solid var(--orange)}.thm{border-left:3px solid var(--pink)}.lem{border-left:3px solid var(--blue)}.note{border-left:3px solid var(--dim);color:var(--dim)}.ex{border-left:3px solid var(--yellow)}
+.tag{font-weight:700;margin-right:.4em}
+.def .tag{color:var(--orange)}.thm .tag{color:var(--pink)}.lem .tag{color:var(--blue)}.ex .tag{color:var(--yellow)}
+.proof{margin:1em 0 1.4em;padding-left:1.1em;border-left:1px dashed var(--dim)}
+.proof>b:first-child{color:var(--yellow);font-weight:600}
+.eq{display:block;text-align:center;margin:.7em 0;overflow-x:auto;white-space:nowrap}
+.qed{float:right;color:var(--yellow)}
+.big{font-size:1.15em}
+.min{color:var(--blue);font-weight:700}.max{color:var(--orange);font-weight:700}.sad{color:var(--pink);font-weight:700}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.95rem}
+th,td{border:1px solid var(--rule);padding:.45em .6em;text-align:left;vertical-align:top}
+th{background:var(--panel);color:var(--yellow)}
+.tw{overflow-x:auto}
+i{font-style:italic}sub,sup{line-height:0}
+ol.q{padding-left:1.4em}ol.q li{margin:.6em 0}
+svg{display:block;margin:1em auto;max-width:100%;height:auto}
+svg text{font-family:Georgia,serif}
+.lab{background:var(--panel);padding:1.1em 1.2em;margin:1.4em 0;border:1px solid var(--rule)}
+.row{display:flex;flex-wrap:wrap;gap:.6em 1.4em;align-items:center}
+.row label{display:flex;gap:.5em;align-items:center;font-size:.95rem}
+input[type=range]{accent-color:var(--yellow);width:140px}
+canvas{display:block;margin:1em auto;max-width:100%;border:1px solid var(--rule);background:#07280f}
+#res{font-size:.98rem;line-height:1.6}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media(max-width:520px){body{font-size:17px}h1{font-size:1.6rem}input[type=range]{width:100px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Maxima and Minima of <i>ax</i>² + <i>bxy</i> + <i>cy</i>²</h1>
+<p class="sub">We start with one concrete function, <i>x</i>² + <i>xy</i> + <i>y</i>², complete the square, and then generalize to any <i>a, b, c</i> by dividing by <i>a</i>. Everything is proved on this page: all we use is that a square of a real number is never negative.</p>
+
+<nav aria-label="Contents">
+<a href="#ex">1. Start with an example: <i>x</i>² + <i>xy</i> + <i>y</i>²</a>
+<a href="#s0">2. The question in general</a>
+<a href="#s1">3. Completing the square in general</a>
+<a href="#s2">4. The three cases (<i>a</i> ≠ 0)</a>
+<a href="#s3">5. What if <i>a</i> = 0?</a>
+<a href="#s4">6. Summary and pictures</a>
+<a href="#why">7. Why <i>D</i> &gt; 0 gives ellipses</a>
+<a href="#s5">8. More worked examples</a>
+<a href="#s6">9. Explore it yourself</a>
+<a href="#s7">10. Exercises</a>
+</nav>
+
+<h2 id="ex">1. Start with an example: <i>f</i>(<i>x</i>, <i>y</i>) = <i>x</i>² + <i>xy</i> + <i>y</i>²</h2>
+<p>We have <i>f</i>(0, 0) = 0. Is 0 the smallest value of <i>f</i>? Try a few points: <i>f</i>(1, 0) = 1, <i>f</i>(1, −1) = 1 − 1 + 1 = 1, <i>f</i>(2, −1) = 4 − 2 + 1 = 3, <i>f</i>(1, −½) = 1 − ½ + ¼ = ¾. All positive, but trying points proves nothing. The middle term <i>xy</i> can be negative and might cancel something, so we remove it by <b>completing the square</b>.</p>
+<h3>Step 1: collect the terms with <i>x</i></h3>
+<p>Compare (<i>x</i> + <i>t</i>)² = <i>x</i>² + 2<i>xt</i> + <i>t</i>². Our terms <i>x</i>² + <i>xy</i> match <i>x</i>² + 2<i>xt</i> when 2<i>t</i> = <i>y</i>, that is <i>t</i> = <i>y</i>/2.</p>
+<h3>Step 2: add and subtract <i>t</i>² = <i>y</i>²/4</h3>
+<span class="eq"><i>x</i>² + <i>xy</i> = (<i>x</i> + <i>y</i>/2)² − <i>y</i>²/4.</span>
+<h3>Step 3: put the leftover back</h3>
+<span class="eq big"><i>f</i>(<i>x</i>, <i>y</i>) = (<i>x</i> + <i>y</i>/2)² − <i>y</i>²/4 + <i>y</i>² = (<i>x</i> + <i>y</i>/2)² + ¾ <i>y</i>².</span>
+<p class="sub">Check: (<i>x</i> + <i>y</i>/2)² + ¾<i>y</i>² = <i>x</i>² + <i>xy</i> + <i>y</i>²/4 + ¾<i>y</i>² = <i>x</i>² + <i>xy</i> + <i>y</i>². ✓</p>
+<h3>Step 4: read off the answer</h3>
+<p>Both terms are squares times positive numbers, so <i>f</i>(<i>x</i>, <i>y</i>) ≥ 0 = <i>f</i>(0, 0) for every (<i>x</i>, <i>y</i>). When is <i>f</i> = 0? A sum of two non-negative terms is 0 only if both are 0: ¾<i>y</i>² = 0 gives <i>y</i> = 0, and then (<i>x</i> + <i>y</i>/2)² = 0 gives <i>x</i> = 0. So <i>f</i> &gt; 0 at every other point.</p>
+<div class="thm"><span class="tag">Conclusion.</span> <i>f</i> = <i>x</i>² + <i>xy</i> + <i>y</i>² has a <span class="min">strict global minimum, equal to 0, at (0, 0)</span>, and no maximum (<i>f</i>(<i>t</i>, 0) = <i>t</i>² is unbounded).</div>
+
+<svg viewBox="0 0 300 220" width="300" role="img" aria-label="Level curves of x squared plus xy plus y squared are tilted ellipses around the origin">
+<g transform="translate(150,100)">
+<line x1="-125" y1="0" x2="125" y2="0" stroke="#b9d1bf" stroke-width="1"/><line x1="0" y1="-90" x2="0" y2="90" stroke="#b9d1bf" stroke-width="1"/>
+<g fill="none" stroke="#7fd3f0" stroke-width="2.5" transform="rotate(45)"><ellipse rx="39.6" ry="22.9"/><ellipse rx="59.4" ry="34.3"/><ellipse rx="79.2" ry="45.8"/></g>
+<circle r="4" fill="#f2e06b"/><text x="8" y="-6" fill="#f2e06b" font-size="13">min</text>
+<text x="118" y="-6" fill="#b9d1bf" font-size="13">x</text><text x="6" y="-80" fill="#b9d1bf" font-size="13">y</text>
+</g>
+<text x="150" y="212" fill="#f3f1e7" font-size="13" text-anchor="middle">level curves f = 1, 2.25, 4</text>
+</svg>
+<p class="sub">The level curves of <i>f</i> are nested ellipses around the origin, so the origin is the bottom of a bowl.</p>
+
+<h3>Same recipe, different middle coefficient</h3>
+<p>Change only the coefficient of <i>xy</i>; the recipe (<i>t</i> = half the coefficient of <i>xy</i>, times <i>y</i>) is identical.</p>
+<div class="tw"><table>
+<tr><th>Function</th><th>Completed square</th><th>What happens at (0, 0)</th></tr>
+<tr><td><i>x</i>² + <i>xy</i> + <i>y</i>²</td><td>(<i>x</i> + <i>y</i>/2)² + ¾<i>y</i>²</td><td class="min">strict minimum</td></tr>
+<tr><td><i>x</i>² + 3<i>xy</i> + <i>y</i>²</td><td>(<i>x</i> + 3<i>y</i>/2)² − (5/4)<i>y</i>²</td><td class="sad">saddle: <i>f</i>(1, 0) = 1 &gt; 0 but <i>f</i>(−3/2, 1) = −5/4 &lt; 0</td></tr>
+<tr><td><i>x</i>² + 2<i>xy</i> + <i>y</i>²</td><td>(<i>x</i> + <i>y</i>)² + 0·<i>y</i>²</td><td class="min">minimum 0 along the whole line <i>y</i> = −<i>x</i> (not strict)</td></tr>
+</table></div>
+<p>The only thing that changed is the sign of the leftover coefficient: ¾, −5/4, 0. So the leftover coefficient <i>c</i> − <i>b</i>²/4 (here 1 − <i>b</i>²/4) controls everything. To see the full pattern, replace the numbers 1, <i>b</i>, 1 by letters <i>a, b, c</i>.</p>
+
+<h2 id="s0">2. The question in general</h2>
+<p>From now on <i>a, b, c</i> are any real numbers, and we call the general expression <i>Q</i>:</p>
+<span class="eq big"><i>Q</i>(<i>x</i>, <i>y</i>) = <i>ax</i>² + <i>bxy</i> + <i>cy</i>².</span>
+<p>Notice <i>Q</i>(0, 0) = 0. We ask: is (0, 0) a <b>minimum</b> (<i>Q</i> ≥ 0 nearby), a <b>maximum</b> (<i>Q</i> ≤ 0 nearby), or neither? Are there other extreme points?</p>
+<div class="def"><span class="tag">Definition.</span> <i>Q</i> has a <b>local minimum</b> at <i>p</i> if <i>Q</i>(<i>q</i>) ≥ <i>Q</i>(<i>p</i>) for all points <i>q</i> close enough to <i>p</i>; it is a <b>strict</b> local minimum if <i>Q</i>(<i>q</i>) &gt; <i>Q</i>(<i>p</i>) for all such <i>q</i> ≠ <i>p</i>. Maximum: reverse the inequalities. A point which is neither is a <b>saddle point</b> when <i>Q</i> takes both larger and smaller values arbitrarily close to it.</div>
+<div class="lem"><span class="tag">Scaling fact.</span> <i>Q</i>(<i>tx</i>, <i>ty</i>) = <i>t</i>²<i>Q</i>(<i>x</i>, <i>y</i>) for every real <i>t</i>.</div>
+<div class="proof"><b>Proof.</b> <i>a</i>(<i>tx</i>)² + <i>b</i>(<i>tx</i>)(<i>ty</i>) + <i>c</i>(<i>ty</i>)² = <i>t</i>²(<i>ax</i>² + <i>bxy</i> + <i>cy</i>²). <span class="qed">∎</span></div>
+<p>So the sign of <i>Q</i> at a point is the same along the whole line through the origin. A local question at the origin and a global one are the same question.</p>
+
+<h2 id="s1">3. Completing the square in general</h2>
+<p>Assume <i>a</i> ≠ 0. Divide by <i>a</i> (in the example <i>a</i> = 1, so this step was invisible):</p>
+<span class="eq"><i>Q</i>/<i>a</i> = <i>x</i>² + (<i>b</i>/<i>a</i>)<i>xy</i> + (<i>c</i>/<i>a</i>)<i>y</i>².</span>
+<p>Recall (<i>x</i> + <i>t</i>)² = <i>x</i>² + 2<i>xt</i> + <i>t</i>². Here 2<i>t</i> = (<i>b</i>/<i>a</i>)<i>y</i>, so <i>t</i> = (<i>b</i>/2<i>a</i>)<i>y</i>. Add and subtract <i>t</i>² = (<i>b</i>²/4<i>a</i>²)<i>y</i>²:</p>
+<span class="eq"><i>Q</i>/<i>a</i> = (<i>x</i> + (<i>b</i>/2<i>a</i>)<i>y</i>)² + (<i>c</i>/<i>a</i> − <i>b</i>²/4<i>a</i>²)<i>y</i>² = (<i>x</i> + (<i>b</i>/2<i>a</i>)<i>y</i>)² + ((4<i>ac</i> − <i>b</i>²)/4<i>a</i>²)<i>y</i>².</span>
+<p>Multiply back by <i>a</i> and write <i>D</i> = 4<i>ac</i> − <i>b</i>² and <i>u</i> = <i>x</i> + (<i>b</i>/2<i>a</i>)<i>y</i>:</p>
+<div class="thm"><span class="tag">Completed square.</span>
+<span class="eq big"><i>Q</i>(<i>x</i>, <i>y</i>) = <i>a</i> <i>u</i>² + (<i>D</i>/4<i>a</i>) <i>y</i>², &nbsp; <i>u</i> = <i>x</i> + (<i>b</i>/2<i>a</i>)<i>y</i>, &nbsp; <i>D</i> = 4<i>ac</i> − <i>b</i>².</span></div>
+<p class="sub">Check by expanding: <i>a</i>(<i>x</i> + (<i>b</i>/2<i>a</i>)<i>y</i>)² = <i>ax</i>² + <i>bxy</i> + (<i>b</i>²/4<i>a</i>)<i>y</i>², and adding ((4<i>ac</i> − <i>b</i>²)/4<i>a</i>)<i>y</i>² = (<i>c</i> − <i>b</i>²/4<i>a</i>)<i>y</i>² gives <i>ax</i>² + <i>bxy</i> + <i>cy</i>². ✓</p>
+<p class="sub"><b>Back to the example:</b> with <i>a</i> = <i>b</i> = <i>c</i> = 1 we get <i>b</i>/2<i>a</i> = ½ and <i>D</i>/4<i>a</i> = 3/4, exactly the (<i>x</i> + <i>y</i>/2)² + ¾<i>y</i>² found above.</p>
+<p>The map (<i>x</i>, <i>y</i>) ↦ (<i>u</i>, <i>y</i>) is reversible (<i>x</i> = <i>u</i> − (<i>b</i>/2<i>a</i>)<i>y</i>), and (<i>x</i>, <i>y</i>) = (0, 0) exactly when (<i>u</i>, <i>y</i>) = (0, 0). So everything about <i>Q</i> can be read from two squares, <i>u</i>² and <i>y</i>², with the two coefficients <i>a</i> and <i>D</i>/4<i>a</i>.</p>
+
+<h2 id="s2">4. The three cases (<i>a</i> ≠ 0)</h2>
+
+<h3>Case 1: <i>D</i> &gt; 0 (the two coefficients have the same sign as <i>a</i>)</h3>
+<p><i>a</i> and <i>D</i>/4<i>a</i> have the same sign. If <i>a</i> &gt; 0, both terms of <i>Q</i> are ≥ 0, so <i>Q</i> ≥ 0 = <i>Q</i>(0, 0). Also <i>Q</i> = 0 forces <i>u</i>² = 0 and <i>y</i>² = 0 (a sum of two non-negative terms is zero only if both are), i.e. <i>y</i> = 0 and then <i>x</i> = <i>u</i> = 0.</p>
+<div class="thm"><span class="tag">Theorem 1.</span> If <i>a</i> ≠ 0 and <i>D</i> &gt; 0, then <i>Q</i> has a <b>strict global minimum</b> at (0, 0) when <i>a</i> &gt; 0 and a <b>strict global maximum</b> at (0, 0) when <i>a</i> &lt; 0. There are no other extreme points.</div>
+<div class="proof"><b>Proof.</b> For <i>a</i> &lt; 0, both coefficients are negative, so <i>Q</i> ≤ 0 with equality only at the origin. For another point <i>p</i> ≠ 0, <i>Q</i>(<i>p</i>) ≠ 0 and the scaling fact gives <i>Q</i>(<i>sp</i>) = <i>s</i>²<i>Q</i>(<i>p</i>), which is larger than <i>Q</i>(<i>p</i>) for <i>s</i> slightly &gt; 1 and smaller for <i>s</i> slightly &lt; 1 when <i>Q</i>(<i>p</i>) &gt; 0 (reverse these when <i>Q</i>(<i>p</i>) &lt; 0). So <i>p</i> is never a local extreme point. <span class="qed">∎</span></div>
+
+<h3>Case 2: <i>D</i> &lt; 0 (the two coefficients have opposite signs)</h3>
+<div class="thm"><span class="tag">Theorem 2.</span> If <i>a</i> ≠ 0 and <i>D</i> &lt; 0, then <i>Q</i> has <b>no maximum and no minimum</b>, local or global. The origin is a <b>saddle point</b>.</div>
+<div class="proof"><b>Proof.</b> Take the point (1, 0): <i>u</i> = 1, so <i>Q</i>(1, 0) = <i>a</i>. Take (−<i>b</i>/2<i>a</i>, 1): then <i>u</i> = 0 and <i>Q</i> = <i>D</i>/4<i>a</i>, which has the opposite sign to <i>a</i>. By the scaling fact, the points <i>t</i>(1, 0) and <i>t</i>(−<i>b</i>/2<i>a</i>, 1) with <i>t</i> → 0 lie arbitrarily close to the origin and give values of both signs (<i>t</i>²<i>a</i> and <i>t</i>²<i>D</i>/4<i>a</i>), while <i>Q</i>(0, 0) = 0. So the origin is a saddle point, and with <i>t</i> → ∞ the values are unbounded above and below.
+<p>Now let <i>p</i> ≠ 0. If <i>Q</i>(<i>p</i>) ≠ 0, the scaling argument of Theorem 1 shows <i>p</i> is not an extreme point. If <i>Q</i>(<i>p</i>) = 0, write <i>k</i> = √(−<i>D</i>)/(2|<i>a</i>|) &gt; 0, so that <i>Q</i> = <i>a</i>(<i>u</i>² − <i>k</i>²<i>y</i>²) = <i>a</i>(<i>u</i> − <i>ky</i>)(<i>u</i> + <i>ky</i>). At <i>p</i> one factor is zero and the other is not (both zero would give <i>y</i> = <i>u</i> = 0, i.e. <i>p</i> = 0). Moving across the line where the first factor vanishes changes its sign while the other factor keeps its sign, so <i>Q</i> takes both signs next to <i>p</i>. Hence <i>p</i> is not an extreme point. <span class="qed">∎</span></p></div>
+
+<h3>Case 3: <i>D</i> = 0 (one square disappears)</h3>
+<p>Then <i>Q</i> = <i>a</i> <i>u</i>², a single square.</p>
+<div class="thm"><span class="tag">Theorem 3.</span> If <i>a</i> ≠ 0 and <i>D</i> = 0, then <i>Q</i> = <i>a</i>(<i>x</i> + (<i>b</i>/2<i>a</i>)<i>y</i>)². For <i>a</i> &gt; 0, the minimum value 0 is attained at <b>every point of the line</b> <i>x</i> + (<i>b</i>/2<i>a</i>)<i>y</i> = 0, so these minima are global but <b>not strict</b>; for <i>a</i> &lt; 0 the same line consists of maxima. Points off the line are not extreme points.</div>
+<div class="proof"><b>Proof.</b> For <i>a</i> &gt; 0, <i>Q</i> = <i>au</i>² ≥ 0 with equality exactly when <i>u</i> = 0. A point with <i>u</i> ≠ 0 has <i>Q</i> = <i>au</i>² &gt; 0, and moving <i>u</i> a little up or down makes <i>Q</i> larger or smaller, so it is not extreme. The case <i>a</i> &lt; 0 is the same with inequalities reversed. <span class="qed">∎</span></div>
+
+<h2 id="s3">5. What if <i>a</i> = 0?</h2>
+<p>We cannot divide by <i>a</i>, but then <i>Q</i> = <i>y</i>(<i>bx</i> + <i>cy</i>).</p>
+<ul>
+<li><b><i>b</i> ≠ 0:</b> <i>Q</i>(<i>t</i>, <i>ts</i>) = <i>t</i>²<i>s</i>(<i>b</i> + <i>cs</i>) by the scaling fact. For small <i>s</i> of either sign, <i>b</i> + <i>cs</i> keeps the sign of <i>b</i>, so <i>s</i>(<i>b</i> + <i>cs</i>) takes both signs. Points <i>t</i>(1, <i>s</i>) with small <i>t</i> are arbitrarily close to the origin, so the origin is a <span class="sad">saddle</span>. Here <i>D</i> = −<i>b</i>² &lt; 0, matching Case 2.</li>
+<li><b><i>b</i> = 0, <i>c</i> ≠ 0:</b> <i>Q</i> = <i>cy</i>². This is Case 3 with the roles of <i>x</i> and <i>y</i> swapped (divide by <i>c</i> instead): minimum 0 along the whole <i>x</i>-axis if <i>c</i> &gt; 0, maximum if <i>c</i> &lt; 0. Here <i>D</i> = 0.</li>
+<li><b><i>a</i> = <i>b</i> = <i>c</i> = 0:</b> <i>Q</i> ≡ 0, and every point is both a maximum and a minimum.</li>
+</ul>
+<p>So in every case the number <i>D</i> = 4<i>ac</i> − <i>b</i>² decides the type.</p>
+
+<h2 id="s4">6. Summary and pictures</h2>
+<div class="tw"><table>
+<tr><th>Condition</th><th>Completed square</th><th>Conclusion at (0, 0)</th></tr>
+<tr><td><i>D</i> &gt; 0, <i>a</i> &gt; 0</td><td><i>au</i>² + (<i>D</i>/4<i>a</i>)<i>y</i>², both coefficients &gt; 0</td><td class="min">strict global minimum</td></tr>
+<tr><td><i>D</i> &gt; 0, <i>a</i> &lt; 0</td><td>both coefficients &lt; 0</td><td class="max">strict global maximum</td></tr>
+<tr><td><i>D</i> &lt; 0</td><td>coefficients of opposite signs</td><td class="sad">saddle point, no extremum</td></tr>
+<tr><td><i>D</i> = 0</td><td><i>au</i>²</td><td>minimum (<i>a</i> &gt; 0) or maximum (<i>a</i> &lt; 0) along a whole line, not strict</td></tr>
+</table></div>
+
+<svg viewBox="0 0 540 235" width="540" role="img" aria-label="Level curves of Q: ellipses when D is positive, hyperbolas when D is negative, parallel lines when D is zero">
+<defs>
+<polyline id="h1" fill="none" points="80.6,-70 64,-50 50,-30 41.2,-10 40,0 41.2,10 50,30 64,50 80.6,70"/>
+<polyline id="h2" fill="none" points="72.8,-70 53.9,-50 36.1,-30 22.4,-10 20,0 22.4,10 36.1,30 53.9,50 72.8,70"/>
+</defs>
+<g transform="translate(90,100)" stroke-width="2">
+<line x1="-78" y1="0" x2="78" y2="0" stroke="#b9d1bf" stroke-width="1"/><line x1="0" y1="-78" x2="0" y2="78" stroke="#b9d1bf" stroke-width="1"/>
+<g fill="none" stroke="#7fd3f0"><ellipse rx="68" ry="36" transform="rotate(-30)"/><ellipse rx="44" ry="23" transform="rotate(-30)"/><ellipse rx="20" ry="10.5" transform="rotate(-30)"/></g>
+<circle r="4" fill="#f2e06b"/>
+</g>
+<g transform="translate(270,100)" stroke-width="2">
+<line x1="-78" y1="0" x2="78" y2="0" stroke="#b9d1bf" stroke-width="1"/><line x1="0" y1="-78" x2="0" y2="78" stroke="#b9d1bf" stroke-width="1"/>
+<line x1="-75" y1="-75" x2="75" y2="75" stroke="#b9d1bf" stroke-dasharray="4 4"/><line x1="-75" y1="75" x2="75" y2="-75" stroke="#b9d1bf" stroke-dasharray="4 4"/>
+<g stroke="#7fd3f0"><use href="#h1"/><use href="#h2"/><use href="#h1" transform="scale(-1,1)"/><use href="#h2" transform="scale(-1,1)"/></g>
+<g stroke="#f0a35c"><use href="#h1" transform="rotate(90)"/><use href="#h2" transform="rotate(90)"/><use href="#h1" transform="rotate(-90)"/><use href="#h2" transform="rotate(-90)"/></g>
+<circle r="4" fill="#f2e06b"/>
+</g>
+<g transform="translate(450,100)" stroke-width="2">
+<line x1="-78" y1="0" x2="78" y2="0" stroke="#b9d1bf" stroke-width="1"/><line x1="0" y1="-78" x2="0" y2="78" stroke="#b9d1bf" stroke-width="1"/>
+<g transform="rotate(-35)">
+<g stroke="#7fd3f0"><line x1="-72" y1="-44" x2="72" y2="-44"/><line x1="-72" y1="-22" x2="72" y2="-22"/><line x1="-72" y1="22" x2="72" y2="22"/><line x1="-72" y1="44" x2="72" y2="44"/></g>
+<line x1="-72" y1="0" x2="72" y2="0" stroke="#f2e06b" stroke-width="3"/>
+</g>
+</g>
+<text x="90" y="204" fill="#7fd3f0" font-size="14" text-anchor="middle">D &gt; 0: ellipses</text>
+<text x="90" y="224" fill="#f3f1e7" font-size="13" text-anchor="middle">one strict extremum</text>
+<text x="270" y="204" fill="#e58bd8" font-size="14" text-anchor="middle">D &lt; 0: hyperbolas</text>
+<text x="270" y="224" fill="#f3f1e7" font-size="13" text-anchor="middle">saddle (blue: Q &gt; 0, orange: Q &lt; 0)</text>
+<text x="450" y="204" fill="#f2e06b" font-size="14" text-anchor="middle">D = 0: parallel lines</text>
+<text x="450" y="224" fill="#f3f1e7" font-size="13" text-anchor="middle">yellow line: Q = 0 (a &gt; 0: the minima)</text>
+</svg>
+<p class="sub">The curves are level curves <i>Q</i> = constant. The completed square shows why: <i>au</i>² + (<i>D</i>/4<i>a</i>)<i>y</i>² = constant is an ellipse when the two coefficients have the same sign, and a hyperbola when the signs differ.</p>
+<div class="note"><b>Remark.</b> The partial derivatives are <i>Q<sub>x</sub></i> = 2<i>ax</i> + <i>by</i> and <i>Q<sub>y</sub></i> = <i>bx</i> + 2<i>cy</i>. They vanish together at the origin, and the origin is the only such point exactly when the determinant 4<i>ac</i> − <i>b</i>² = <i>D</i> is not 0. That is the same number that decides the type above.</div>
+
+<h2 id="why">7. Why <i>D</i> &gt; 0 gives ellipses</h2>
+<p>The level curves of <i>Q</i> are the sets <i>Q</i>(<i>x</i>, <i>y</i>) = <i>k</i>. Here is why they are ellipses exactly when <i>D</i> &gt; 0. Assume <i>a</i> &gt; 0 (for <i>a</i> &lt; 0 replace <i>Q</i> by −<i>Q</i>, which turns <i>k</i> into −<i>k</i>).</p>
+
+<h3>Step 1: in the coordinates (<i>u</i>, <i>y</i>)</h3>
+<p>The completed square says <i>Q</i> = <i>A</i><i>u</i>² + <i>B</i><i>y</i>² with <i>A</i> = <i>a</i> and <i>B</i> = <i>D</i>/4<i>a</i>. If <i>D</i> &gt; 0 and <i>a</i> &gt; 0, then <i>A</i> &gt; 0 and <i>B</i> &gt; 0. For a level <i>k</i> &gt; 0 the equation <i>Q</i> = <i>k</i> becomes</p>
+<span class="eq"><i>u</i>²/(<i>k</i>/<i>A</i>) + <i>y</i>²/(<i>k</i>/<i>B</i>) = 1,</span>
+<p>which is the standard ellipse in the (<i>u</i>, <i>y</i>) plane, with semi-axes √(<i>k</i>/<i>A</i>) and √(<i>k</i>/<i>B</i>). For <i>k</i> = 0 it is the single point (0, 0), and for <i>k</i> &lt; 0 it is empty (the values of <i>Q</i> are never negative).</p>
+
+<h3>Step 2: back to (<i>x</i>, <i>y</i>)</h3>
+<p>We have <i>x</i> = <i>u</i> − (<i>b</i>/2<i>a</i>)<i>y</i>, a shear. Parametrize the ellipse by <i>u</i> = √(<i>k</i>/<i>A</i>) cos θ, <i>y</i> = √(<i>k</i>/<i>B</i>) sin θ. Then</p>
+<span class="eq"><i>x</i> = √(<i>k</i>/<i>A</i>) cos θ − (<i>b</i>/2<i>a</i>)√(<i>k</i>/<i>B</i>) sin θ, &nbsp; <i>y</i> = √(<i>k</i>/<i>B</i>) sin θ.</span>
+<p>Both coordinates are combinations of cos θ and sin θ, so the curve is still an ellipse: a reversible linear change of variables takes ellipses to ellipses. The shear only tilts it.</p>
+
+<svg viewBox="0 0 540 250" width="540" role="img" aria-label="The ellipse u squared plus three quarters y squared equals one, drawn upright in the (u,y) plane, is sheared into a tilted ellipse in the (x,y) plane">
+<g transform="translate(130,115)">
+<line x1="-85" y1="0" x2="85" y2="0" stroke="#b9d1bf" stroke-width="1"/><line x1="0" y1="-85" x2="0" y2="85" stroke="#b9d1bf" stroke-width="1"/>
+<ellipse rx="50" ry="57.7" fill="none" stroke="#7fd3f0" stroke-width="2.5"/>
+<circle cx="50" cy="0" r="4" fill="#f0a35c"/><circle cx="0" cy="-57.7" r="4" fill="#e58bd8"/>
+<text x="84" y="-6" fill="#b9d1bf" font-size="13">u</text><text x="6" y="-76" fill="#b9d1bf" font-size="13">y</text>
+</g>
+<g transform="translate(410,115)">
+<line x1="-95" y1="0" x2="95" y2="0" stroke="#b9d1bf" stroke-width="1"/><line x1="0" y1="-85" x2="0" y2="85" stroke="#b9d1bf" stroke-width="1"/>
+<g transform="matrix(1 0 0.5 1 0 0)">
+<ellipse rx="50" ry="57.7" fill="none" stroke="#7fd3f0" stroke-width="2.5"/>
+<line x1="0" y1="-78" x2="0" y2="78" stroke="#f2e06b" stroke-width="2" stroke-dasharray="6 5"/>
+<circle cx="50" cy="0" r="4" fill="#f0a35c"/><circle cx="0" cy="-57.7" r="4" fill="#e58bd8"/>
+</g>
+<text x="86" y="-6" fill="#b9d1bf" font-size="13">x</text><text x="6" y="-76" fill="#b9d1bf" font-size="13">y</text>
+<text x="-62" y="-72" fill="#f2e06b" font-size="13">u = 0</text>
+</g>
+<line x1="225" y1="115" x2="300" y2="115" stroke="#f3f1e7" stroke-width="1.5"/><polygon points="300,115 292,110 292,120" fill="#f3f1e7"/>
+<text x="262" y="104" fill="#f3f1e7" font-size="13" text-anchor="middle">x = u − y/2</text>
+<text x="130" y="222" fill="#7fd3f0" font-size="13" text-anchor="middle">u² + ¾y² = 1 (upright)</text>
+<text x="410" y="222" fill="#7fd3f0" font-size="13" text-anchor="middle">x² + xy + y² = 1 (tilted)</text>
+</svg>
+<p class="sub">The example <i>x</i>² + <i>xy</i> + <i>y</i>² = 1 has <i>u</i> = <i>x</i> + <i>y</i>/2, so it becomes <i>u</i>² + ¾<i>y</i>² = 1. The shear leaves the horizontal axis alone and slides the line <i>u</i> = 0 (dashed) onto the line <i>x</i> = −<i>y</i>/2.</p>
+
+<h3>What the sign of <i>D</i> does</h3>
+<div class="tw"><table>
+<tr><th>Sign of <i>D</i></th><th><i>Q</i> = <i>k</i> in the (<i>u</i>, <i>y</i>) plane</th><th>Shape</th></tr>
+<tr><td><i>D</i> &gt; 0</td><td><i>Au</i>² + <i>By</i>² = <i>k</i>, with <i>A, B</i> of the same sign</td><td class="min">ellipse</td></tr>
+<tr><td><i>D</i> &lt; 0</td><td><i>Au</i>² − |<i>B</i>|<i>y</i>² = <i>k</i>, opposite signs</td><td class="sad">hyperbola</td></tr>
+<tr><td><i>D</i> = 0</td><td><i>Au</i>² = <i>k</i></td><td>two parallel lines <i>u</i> = ±√(<i>k</i>/<i>A</i>)</td></tr>
+</table></div>
+
+<h3>A second way to see it: lines through the origin</h3>
+<p>On the line <i>y</i> = <i>mx</i>, <i>Q</i> = <i>x</i>²(<i>a</i> + <i>bm</i> + <i>cm</i>²). The quadratic <i>a</i> + <i>bm</i> + <i>cm</i>² has discriminant <i>b</i>² − 4<i>ac</i> = −<i>D</i>. If <i>D</i> &gt; 0 it has no real root, so <i>Q</i> is never 0 on any such line except at the origin (and on the line <i>x</i> = 0, <i>Q</i> = <i>cy</i>² with <i>c</i> ≠ 0, because <i>D</i> &gt; 0 forces <i>ac</i> &gt; <i>b</i>²/4 ≥ 0). So <i>Q</i> keeps the sign of <i>a</i> in every direction, and by the scaling fact <i>Q</i>(<i>tp</i>) = <i>t</i>²<i>Q</i>(<i>p</i>), the curve <i>Q</i> = <i>k</i> meets each line through the origin in exactly two points, one on each side. A curve that does this in every direction is closed and surrounds the origin. If <i>D</i> &lt; 0 there are directions in which <i>Q</i> = 0, and the level curves run off to infinity along them: the hyperbola.</p>
+
+<h2 id="s5">8. More worked examples</h2>
+<div class="ex"><span class="tag">Example 1.</span> <i>Q</i> = 2<i>x</i>² + 4<i>xy</i> + 5<i>y</i>². Here <i>a</i> = 2, <i>b</i> = 4, <i>c</i> = 5, so <i>D</i> = 40 − 16 = 24 &gt; 0. Dividing by 2: <i>x</i>² + 2<i>xy</i> + (5/2)<i>y</i>² = (<i>x</i> + <i>y</i>)² + (3/2)<i>y</i>². Hence
+<span class="eq"><i>Q</i> = 2(<i>x</i> + <i>y</i>)² + 3<i>y</i>² ≥ 0,</span>
+with equality only when <i>y</i> = 0 and <i>x</i> = 0. <span class="min">Strict global minimum 0 at (0, 0).</span></div>
+
+<div class="ex"><span class="tag">Example 2.</span> <i>Q</i> = <i>x</i>² + 4<i>xy</i> + <i>y</i>². <i>a</i> = 1, <i>b</i> = 4, <i>c</i> = 1, <i>D</i> = 4 − 16 = −12 &lt; 0. <i>Q</i> = (<i>x</i> + 2<i>y</i>)² − 3<i>y</i>². At (1, 0): <i>Q</i> = 1 &gt; 0. At (−2, 1): <i>Q</i> = 0 − 3 = −3 &lt; 0. <span class="sad">Saddle point at the origin; no maximum or minimum.</span></div>
+
+<div class="ex"><span class="tag">Example 3.</span> <i>Q</i> = 4<i>x</i>² + 4<i>xy</i> + <i>y</i>². <i>a</i> = 4, <i>b</i> = 4, <i>c</i> = 1, <i>D</i> = 16 − 16 = 0. Dividing by 4: <i>x</i>² + <i>xy</i> + <i>y</i>²/4 = (<i>x</i> + <i>y</i>/2)², so <i>Q</i> = 4(<i>x</i> + <i>y</i>/2)² = (2<i>x</i> + <i>y</i>)². <span class="min">Minimum value 0 at every point of the line <i>y</i> = −2<i>x</i></span> (not strict). There is no maximum.</div>
+
+<div class="ex"><span class="tag">Example 4.</span> <i>Q</i> = −<i>x</i>² + 2<i>xy</i> − 3<i>y</i>². <i>a</i> = −1, <i>b</i> = 2, <i>c</i> = −3, <i>D</i> = 12 − 4 = 8 &gt; 0, <i>a</i> &lt; 0. Dividing by −1: <i>x</i>² − 2<i>xy</i> + 3<i>y</i>² = (<i>x</i> − <i>y</i>)² + 2<i>y</i>², so <i>Q</i> = −(<i>x</i> − <i>y</i>)² − 2<i>y</i>² ≤ 0. <span class="max">Strict global maximum 0 at (0, 0).</span></div>
+
+<h2 id="s6">9. Explore it yourself</h2>
+<p>Move the sliders. The picture shows where <i>Q</i> is positive (blue) and negative (orange) on the square −3 ≤ <i>x, y</i> ≤ 3; darker means closer to 0.</p>
+<div class="lab">
+<div class="row">
+<label>a <input type="range" id="sa" min="-5" max="5" step="0.5" value="2" aria-label="a"><span id="va">2</span></label>
+<label>b <input type="range" id="sb" min="-8" max="8" step="0.5" value="4" aria-label="b"><span id="vb">4</span></label>
+<label>c <input type="range" id="sc" min="-5" max="5" step="0.5" value="5" aria-label="c"><span id="vc">5</span></label>
+</div>
+<canvas id="cv" width="240" height="240" aria-label="Sign of Q on the square from -3 to 3"></canvas>
+<div id="res" role="status" aria-live="polite"></div>
+</div>
+
+<h2 id="s7">10. Exercises</h2>
+<p>Classify the origin by completing the square, and say whether the extremum is strict. Always write down <i>a</i>, <i>b</i>, <i>c</i> and <i>D</i> first.</p>
+<ol class="q">
+<li><i>x</i>² + 6<i>xy</i> + 10<i>y</i>²</li>
+<li>3<i>x</i>² + 2<i>xy</i> − <i>y</i>²</li>
+<li>−2<i>x</i>² + 4<i>xy</i> − 2<i>y</i>²</li>
+<li><i>x</i>² − <i>xy</i> + <i>y</i>²</li>
+<li><i>xy</i> (here <i>a</i> = 0, so use Section 5)</li>
+<li>Show that if <i>D</i> &gt; 0 then <i>a</i> and <i>c</i> have the same sign. <i>Hint:</i> <i>ac</i> &gt; <i>b</i>²/4 ≥ 0.</li>
+<li>For which real <i>k</i> is <i>x</i>² + <i>kxy</i> + 4<i>y</i>² always ≥ 0, with equality only at the origin?</li>
+<li>Complete the square by dividing by <i>c</i> instead of <i>a</i> and write the result in terms of <i>v</i> = <i>y</i> + (<i>b</i>/2<i>c</i>)<i>x</i>. Check that the conclusions agree with those above.</li>
+</ol>
+</main>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  function f(n){var s=String(parseFloat(n.toFixed(3)));return s.replace('-','−')}
+  function draw(){
+    var a=+$('sa').value,b=+$('sb').value,c=+$('sc').value;
+    $('va').textContent=f(a);$('vb').textContent=f(b);$('vc').textContent=f(c);
+    var cv=$('cv'),g=cv.getContext('2d'),N=240,im=g.createImageData(N,N),i,j,x,y,q,v,k,m=0;
+    for(j=0;j<N;j++)for(i=0;i<N;i++){
+      x=(i/(N-1))*6-3;y=3-(j/(N-1))*6;q=a*x*x+b*x*y+c*y*y;
+      v=Math.tanh(Math.abs(q)/6);k=4*(j*N+i);
+      if(q>=0){im.data[k]=20+90*v;im.data[k+1]=40+170*v;im.data[k+2]=30+210*v}
+      else{im.data[k]=30+210*v;im.data[k+1]=40+120*v;im.data[k+2]=20+60*v}
+      im.data[k+3]=255;
+    }
+    g.putImageData(im,0,0);
+    g.strokeStyle='#f3f1e7';g.lineWidth=1;g.beginPath();g.moveTo(0,N/2);g.lineTo(N,N/2);g.moveTo(N/2,0);g.lineTo(N/2,N);g.stroke();
+    g.fillStyle='#f2e06b';g.beginPath();g.arc(N/2,N/2,4,0,6.2832);g.fill();
+    var D=4*a*c-b*b,h='<b>D</b> = 4ac − b² = '+f(D)+'<br>';
+    if(a!==0){
+      h+='Q = '+f(a)+'·(x + '+f(b/(2*a))+'·y)² + '+f(D/(4*a))+'·y²<br>';
+      if(D>0)h+=a>0?'<span class="min">strict global minimum 0 at (0, 0)</span>':'<span class="max">strict global maximum 0 at (0, 0)</span>';
+      else if(D<0)h+='<span class="sad">saddle point: no maximum, no minimum</span>';
+      else h+=a>0?'<span class="min">minimum 0 along the whole line x + '+f(b/(2*a))+'·y = 0 (not strict)</span>':'<span class="max">maximum 0 along the whole line x + '+f(b/(2*a))+'·y = 0 (not strict)</span>';
+    }else{
+      h+='a = 0, so Q = y(bx + cy).<br>';
+      if(b!==0)h+='<span class="sad">saddle point (b ≠ 0)</span>';
+      else if(c>0)h+='<span class="min">minimum 0 along the x-axis (not strict)</span>';
+      else if(c<0)h+='<span class="max">maximum 0 along the x-axis (not strict)</span>';
+      else h+='Q ≡ 0: every point is both a maximum and a minimum.';
+    }
+    $('res').innerHTML=h;
+  }
+  ['sa','sb','sc'].forEach(function(k){$(k).addEventListener('input',draw)});
+  draw();
+})();
+</script>
+</body>
+</html>
