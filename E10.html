@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Limits and Continuity in ℝ²</title>
+<style>
+:root{--bg:#0b3d1c;--panel:#0f4a24;--chalk:#f3f1e7;--dim:#b9d1bf;--yellow:#f2e06b;--orange:#f0a35c;--pink:#e58bd8;--blue:#7fd3f0;--red:#ff8a80;--rule:#2f6b43}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--chalk);font:19px/1.7 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+main{max-width:780px;margin:0 auto;padding:48px 22px 90px}
+h1{font-size:2.1rem;line-height:1.25;margin:0 0 .3em;font-weight:600}
+h2{font-size:1.45rem;margin:2.4em 0 .6em;padding-bottom:.25em;border-bottom:1px solid var(--rule);color:var(--yellow);font-weight:600}
+h3{font-size:1.1rem;margin:1.6em 0 .3em;color:var(--blue);font-weight:600}
+p{margin:.7em 0}
+.sub{color:var(--dim)}
+nav{background:var(--panel);border-left:3px solid var(--yellow);padding:.7em 1.1em;margin:1.4em 0}
+nav a{color:var(--chalk);text-decoration:none;display:block;padding:.1em 0}
+nav a:hover,nav a:focus{color:var(--yellow);text-decoration:underline}
+.def,.thm,.lem,.note,.fix{padding:.9em 1.2em;margin:1.2em 0;background:var(--panel)}
+.def{border-left:3px solid var(--orange)}
+.thm{border-left:3px solid var(--pink)}
+.lem{border-left:3px solid var(--blue)}
+.note{border-left:3px solid var(--dim);color:var(--dim)}
+.fix{border-left:3px solid var(--red)}
+.tag{font-weight:700;margin-right:.4em}
+.def .tag{color:var(--orange)}.thm .tag{color:var(--pink)}.lem .tag{color:var(--blue)}.fix .tag{color:var(--red)}
+.proof{margin:1em 0 1.4em;padding-left:1.1em;border-left:1px dashed var(--dim)}
+.proof>b:first-child{color:var(--yellow);font-weight:600}
+.eq{display:block;text-align:center;margin:.7em 0;overflow-x:auto;white-space:nowrap}
+.qed{float:right;color:var(--yellow)}
+.scratch{color:var(--yellow)}
+.no{color:var(--red);font-weight:700}
+.yes{color:var(--yellow);font-weight:700}
+i{font-style:italic}
+sub,sup{line-height:0}
+ol.ex{padding-left:1.4em}ol.ex li{margin:.6em 0}
+.lab{background:var(--panel);padding:1.1em 1.2em;margin:1.4em 0;border:1px solid var(--rule)}
+.row{display:flex;flex-wrap:wrap;gap:.8em 1.4em;align-items:center;margin:.4em 0}
+.row label{display:flex;gap:.5em;align-items:center;font-size:.95rem}
+input[type=range]{accent-color:var(--yellow);width:150px}
+select,button{font:inherit;font-size:.95rem;background:var(--bg);color:var(--chalk);border:1px solid var(--dim);padding:.3em .8em;border-radius:3px;cursor:pointer}
+button{border-color:var(--yellow);color:var(--yellow)}
+button:hover{background:var(--yellow);color:var(--bg)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+#out{margin-top:.8em;font-size:.98rem}
+.bar{height:14px;background:var(--bg);border:1px solid var(--dim);margin:.3em 0}
+.bar>div{height:100%;background:var(--blue);width:0}
+svg{display:block;margin:1em auto;max-width:100%;height:auto}
+@media(max-width:520px){body{font-size:17px}h1{font-size:1.65rem}input[type=range]{width:110px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Limits and Continuity in ℝ²</h1>
+<p class="sub">This page contains everything from the lecture, with every fact proved from the ε-δ definition. Nothing from an earlier class is assumed.</p>
+
+<nav aria-label="Contents">
+<a href="#s0">0. Distance in ℝ² and basic facts</a>
+<a href="#s1">1. Definition of limit and continuity</a>
+<a href="#s2">2. x + y: limit and continuity</a>
+<a href="#s3">3. xy: limit and continuity</a>
+<a href="#s4">4. Which δ should we work with? (α, β)</a>
+<a href="#s5">5. xy/(x² + y²) has no limit at (0, 0)</a>
+<a href="#s6">6. Examples of continuity</a>
+<a href="#s7">7. Test the proofs yourself</a>
+<a href="#s8">8. Exercises</a>
+</nav>
+
+<h2 id="s0">0. Distance in ℝ² and basic facts</h2>
+<p>A point of the plane is a pair (<i>x</i>, <i>y</i>) of real numbers. The distance from (<i>x</i>, <i>y</i>) to (<i>a</i>, <i>b</i>) is</p>
+<span class="eq">‖(<i>x</i>, <i>y</i>) − (<i>a</i>, <i>b</i>)‖ = √((<i>x</i> − <i>a</i>)² + (<i>y</i> − <i>b</i>)²).</span>
+<p>The open ball <i>B</i>((<i>a</i>, <i>b</i>), δ) is the set of points at distance &lt; δ from (<i>a</i>, <i>b</i>): the inside of a disc, without its boundary circle.</p>
+
+<div class="lem"><span class="tag">Lemma 1 (a coordinate is at most the distance).</span> With <i>r</i> = ‖(<i>x</i>, <i>y</i>) − (<i>a</i>, <i>b</i>)‖: |<i>x</i> − <i>a</i>| ≤ <i>r</i> and |<i>y</i> − <i>b</i>| ≤ <i>r</i>.</div>
+<div class="proof"><b>Proof.</b> Since (<i>y</i> − <i>b</i>)² ≥ 0, (<i>x</i> − <i>a</i>)² ≤ (<i>x</i> − <i>a</i>)² + (<i>y</i> − <i>b</i>)² = <i>r</i>². For numbers <i>u, v</i> ≥ 0, <i>u</i>² ≤ <i>v</i>² forces <i>u</i> ≤ <i>v</i> (if <i>u</i> &gt; <i>v</i> then <i>u</i>² &gt; <i>v</i>²). As |<i>x</i> − <i>a</i>|² = (<i>x</i> − <i>a</i>)², we get |<i>x</i> − <i>a</i>| ≤ <i>r</i>. The same argument gives |<i>y</i> − <i>b</i>| ≤ <i>r</i>. <span class="qed">∎</span></div>
+
+<svg viewBox="0 0 420 200" width="420" role="img" aria-label="Right triangle with legs |x-a| and |y-b| and hypotenuse r"><line x1="110" y1="150" x2="300" y2="150" stroke="#7fd3f0" stroke-width="2.5" /><line x1="300" y1="150" x2="300" y2="50" stroke="#f0a35c" stroke-width="2.5" /><line x1="110" y1="150" x2="300" y2="50" stroke="#e58bd8" stroke-width="2.5" /><circle cx="110" cy="150" r="4" fill="#f2e06b"/><circle cx="300" cy="50" r="4" fill="#f3f1e7"/><text x="62" y="172" fill="#f2e06b" font-size="14" text-anchor="start">(a, b)</text><text x="308" y="48" fill="#f3f1e7" font-size="14" text-anchor="start">(x, y)</text><text x="205" y="172" fill="#7fd3f0" font-size="14" text-anchor="middle">|x − a|</text><text x="310" y="106" fill="#f0a35c" font-size="14" text-anchor="start">|y − b|</text><text x="185" y="88" fill="#e58bd8" font-size="14" text-anchor="start">r</text><path d="M290 150 v-10 h10" fill="none" stroke="#f3f1e7"/></svg><p class="sub">Lemma 1 in a picture: the two legs of the right triangle are never longer than the hypotenuse <i>r</i>.</p>
+<p>Recall |<i>u</i>| = <i>u</i> if <i>u</i> ≥ 0 and −<i>u</i> if <i>u</i> &lt; 0, so −|<i>u</i>| ≤ <i>u</i> ≤ |<i>u</i>|.</p>
+<div class="lem"><span class="tag">Lemma 2 (triangle inequality).</span> |<i>u</i> + <i>v</i>| ≤ |<i>u</i>| + |<i>v</i>| for real <i>u, v</i>.</div>
+<div class="proof"><b>Proof.</b> Adding −|<i>u</i>| ≤ <i>u</i> ≤ |<i>u</i>| and −|<i>v</i>| ≤ <i>v</i> ≤ |<i>v</i>| gives −(|<i>u</i>| + |<i>v</i>|) ≤ <i>u</i> + <i>v</i> ≤ |<i>u</i>| + |<i>v</i>|. A number between −<i>M</i> and <i>M</i> has absolute value ≤ <i>M</i>. <span class="qed">∎</span></div>
+
+<div class="lem"><span class="tag">Lemma 3 (product).</span> |<i>uv</i>| = |<i>u</i>||<i>v</i>|.</div>
+<div class="proof"><b>Proof.</b> |<i>uv</i>|² = (<i>uv</i>)² = <i>u</i>²<i>v</i>² = (|<i>u</i>||<i>v</i>|)², and both sides are ≥ 0, so they are equal. <span class="qed">∎</span></div>
+
+<p><b>Consequence (★).</b> Writing <i>x</i> = <i>a</i> + (<i>x</i> − <i>a</i>) and using Lemma 2: |<i>x</i>| ≤ |<i>a</i>| + |<i>x</i> − <i>a</i>|.</p>
+
+<h2 id="s1">1. Definition of limit and continuity</h2>
+<div class="def"><span class="tag">Definition (limit).</span> Let <i>D</i> ⊆ ℝ² be open, <i>f</i> : <i>D</i> → ℝ, and (<i>a</i>, <i>b</i>) ∈ <i>D</i> (or a point we can approach from <i>D</i>, such as (0, 0) when <i>D</i> = ℝ² ∖ {(0, 0)}). We write lim<sub>(<i>x</i>,<i>y</i>)→(<i>a</i>,<i>b</i>)</sub> <i>f</i>(<i>x</i>, <i>y</i>) = <i>L</i> if for every ε &gt; 0 there is a δ &gt; 0 such that
+<span class="eq">for all (<i>x</i>, <i>y</i>) ∈ <i>D</i> ∩ <i>B</i>((<i>a</i>, <i>b</i>), δ) with (<i>x</i>, <i>y</i>) ≠ (<i>a</i>, <i>b</i>): &nbsp; |<i>f</i>(<i>x</i>, <i>y</i>) − <i>L</i>| &lt; ε.</span></div>
+
+<div class="def"><span class="tag">Definition (continuity).</span> Let <i>D</i> ⊆ ℝ² be open and <i>f</i> : <i>D</i> → ℝ. Then <i>f</i> is continuous at <i>p</i> = (<i>a</i>, <i>b</i>) ∈ <i>D</i> if (i) lim<sub>(<i>x</i>,<i>y</i>)→(<i>a</i>,<i>b</i>)</sub> <i>f</i>(<i>x</i>, <i>y</i>) = <i>L</i> exists and (ii) <i>L</i> = <i>f</i>(<i>a</i>, <i>b</i>). It is continuous if it is continuous at every point of <i>D</i>.</div>
+
+<p>When <i>L</i> = <i>f</i>(<i>a</i>, <i>b</i>) the exclusion (<i>x</i>, <i>y</i>) ≠ (<i>a</i>, <i>b</i>) is harmless, because at (<i>a</i>, <i>b</i>) itself |<i>f</i>(<i>a</i>, <i>b</i>) − <i>L</i>| = 0 &lt; ε. So:</p>
+<div class="note"><b>Goal for continuity at (<i>a</i>, <i>b</i>).</b> For every ε &gt; 0 find δ &gt; 0 with ‖(<i>x</i>, <i>y</i>) − (<i>a</i>, <i>b</i>)‖ &lt; δ ⟹ |<i>f</i>(<i>x</i>, <i>y</i>) − <i>f</i>(<i>a</i>, <i>b</i>)| &lt; ε.</div>
+
+<div class="lem"><span class="tag">Lemma 4 (smaller δ also works).</span> If δ works for a given ε, then every δ′ with 0 &lt; δ′ ≤ δ works for that ε.</div>
+<div class="proof"><b>Proof.</b> <i>B</i>((<i>a</i>, <i>b</i>), δ′) ⊆ <i>B</i>((<i>a</i>, <i>b</i>), δ), so every point of the smaller ball satisfies the required inequality. <span class="qed">∎</span></div>
+
+<h2 id="s2">2. <i>f</i>(<i>x</i>, <i>y</i>) = <i>x</i> + <i>y</i></h2>
+<div class="thm"><span class="tag">Theorem A.</span> For every (<i>a</i>, <i>b</i>) ∈ ℝ², lim<sub>(<i>x</i>,<i>y</i>)→(<i>a</i>,<i>b</i>)</sub> (<i>x</i> + <i>y</i>) = <i>a</i> + <i>b</i>. Since <i>f</i>(<i>a</i>, <i>b</i>) = <i>a</i> + <i>b</i>, <i>f</i> : ℝ² → ℝ is continuous at every point.</div>
+<svg viewBox="0 0 540 200" width="540" role="img" aria-label="A disc of radius epsilon over 2 around (a,b) is sent into the interval (a+b-epsilon, a+b+epsilon)"><circle cx="110" cy="100" r="70" fill="none" stroke="#f0a35c" stroke-width="2.5"/><circle cx="110" cy="100" r="4" fill="#f2e06b"/><text x="118" y="118" fill="#f2e06b" font-size="13" text-anchor="start">(a, b)</text><line x1="110" y1="100" x2="157" y2="48" stroke="#f0a35c" stroke-width="1.5" /><text x="140" y="62" fill="#f0a35c" font-size="13" text-anchor="start">δ = ε/2</text><circle cx="85" cy="85" r="3" fill="#f3f1e7"/><text x="30" y="80" fill="#f3f1e7" font-size="13" text-anchor="start">(x, y)</text><line x1="195" y1="100" x2="265" y2="100" stroke="#f3f1e7" stroke-width="1.5" /><polygon points="265,100 257,95 257,105" fill="#f3f1e7"/><text x="230" y="92" fill="#f3f1e7" font-size="13" text-anchor="middle">f = x + y</text><line x1="290" y1="100" x2="510" y2="100" stroke="#f3f1e7" stroke-width="1.5" /><line x1="300" y1="93" x2="300" y2="107" stroke="#7fd3f0" stroke-width="2.5" /><text x="300" y="126" fill="#7fd3f0" font-size="14" text-anchor="middle">a+b−ε</text><line x1="400" y1="93" x2="400" y2="107" stroke="#7fd3f0" stroke-width="2.5" /><text x="400" y="126" fill="#7fd3f0" font-size="14" text-anchor="middle">a+b</text><line x1="500" y1="93" x2="500" y2="107" stroke="#7fd3f0" stroke-width="2.5" /><text x="500" y="126" fill="#7fd3f0" font-size="14" text-anchor="middle">a+b+ε</text><circle cx="445" cy="100" r="4" fill="#f0a35c"/><text x="445" y="78" fill="#f0a35c" font-size="13" text-anchor="middle">f(x, y)</text></svg><p class="sub">Every point of the disc of radius ε/2 is sent into the interval of length 2ε around <i>a</i> + <i>b</i>.</p>
+<p class="scratch"><b>Scratch work.</b> Regroup (<i>x</i> + <i>y</i>) − (<i>a</i> + <i>b</i>) as (<i>x</i> − <i>a</i>) + (<i>y</i> − <i>b</i>). Each piece is at most <i>r</i> (Lemma 1), so the total is at most 2<i>r</i>. We need 2<i>r</i> &lt; ε, so try δ = ε/2.</p>
+<div class="proof"><b>Proof.</b> Fix (<i>a</i>, <i>b</i>), let ε &gt; 0 and put δ = ε/2. If <i>r</i> = ‖(<i>x</i>, <i>y</i>) − (<i>a</i>, <i>b</i>)‖ &lt; δ, then
+<span class="eq">|(<i>x</i> + <i>y</i>) − (<i>a</i> + <i>b</i>)| = |(<i>x</i> − <i>a</i>) + (<i>y</i> − <i>b</i>)| ≤ |<i>x</i> − <i>a</i>| + |<i>y</i> − <i>b</i>| ≤ 2<i>r</i> &lt; 2δ = ε,</span>
+using Lemma 2 and then Lemma 1. <span class="qed">∎</span></div>
+
+<h2 id="s3">3. <i>f</i>(<i>x</i>, <i>y</i>) = <i>xy</i></h2>
+<div class="thm"><span class="tag">Theorem B.</span> For every (<i>a</i>, <i>b</i>) ∈ ℝ², lim<sub>(<i>x</i>,<i>y</i>)→(<i>a</i>,<i>b</i>)</sub> <i>xy</i> = <i>ab</i>. Since <i>f</i>(<i>a</i>, <i>b</i>) = <i>ab</i>, <i>f</i> : ℝ² → ℝ is continuous at every point.</div>
+<p class="scratch"><b>Scratch work.</b> Add and subtract <i>xb</i>: <i>xy</i> − <i>ab</i> = <i>x</i>(<i>y</i> − <i>b</i>) + <i>b</i>(<i>x</i> − <i>a</i>). (Check: <i>xy</i> − <i>xb</i> + <i>bx</i> − <i>ba</i> = <i>xy</i> − <i>ab</i>.) The differences (<i>y</i> − <i>b</i>) and (<i>x</i> − <i>a</i>) are small. The factor |<i>x</i>| is bounded once <i>r</i> &lt; 1, because then |<i>x</i>| &lt; |<i>a</i>| + 1 by (★). This leads to the bound (1 + |<i>a</i>| + |<i>b</i>|)<i>r</i>.</p>
+<div class="proof"><b>Proof.</b> Fix (<i>a</i>, <i>b</i>), let ε &gt; 0, and put δ = min{ 1, ε/(1 + |<i>a</i>| + |<i>b</i>|) }. Let <i>r</i> = ‖(<i>x</i>, <i>y</i>) − (<i>a</i>, <i>b</i>)‖ &lt; δ.
+<p><b>Step 1.</b> By Lemma 1, |<i>x</i> − <i>a</i>| ≤ <i>r</i> &lt; 1, so by (★), |<i>x</i>| &lt; |<i>a</i>| + 1.</p>
+<p><b>Step 2.</b></p>
+<span class="eq">|<i>xy</i> − <i>ab</i>| ≤ |<i>x</i>||<i>y</i> − <i>b</i>| + |<i>b</i>||<i>x</i> − <i>a</i>| ≤ (|<i>a</i>| + 1)<i>r</i> + |<i>b</i>|<i>r</i> = (1 + |<i>a</i>| + |<i>b</i>|)<i>r</i> &lt; (1 + |<i>a</i>| + |<i>b</i>|)δ ≤ ε.</span>
+<span class="qed">∎</span></div>
+<p>The δ depends on (<i>a</i>, <i>b</i>): far from the origin <i>xy</i> changes faster, so the disc must be smaller.</p>
+
+<h2 id="s4">4. Which δ should we work with?</h2>
+<p>For <i>f</i>(<i>x</i>, <i>y</i>) = <i>xy</i> and ε &gt; 0 we found two choices that work:</p>
+<span class="eq">α = min{ 1, ε/(2(1 + |<i>a</i>| + |<i>b</i>|)) } &nbsp;&nbsp; and &nbsp;&nbsp; β = min{ 1, ε/(2(1 + |<i>a</i>|)), ε/(2(1 + |<i>b</i>|)) }.</span>
+<div class="proof"><b>Why β works.</b> Let <i>r</i> &lt; β. Then <i>r</i> &lt; 1, so |<i>x</i>| &lt; 1 + |<i>a</i>| as in Theorem B. By Lemma 1, |<i>y</i> − <i>b</i>| ≤ <i>r</i> &lt; ε/(2(1 + |<i>a</i>|)) and |<i>x</i> − <i>a</i>| ≤ <i>r</i> &lt; ε/(2(1 + |<i>b</i>|)). Hence
+<span class="eq">|<i>x</i>||<i>y</i> − <i>b</i>| &lt; (1 + |<i>a</i>|) · ε/(2(1 + |<i>a</i>|)) = ε/2, &nbsp; |<i>b</i>||<i>x</i> − <i>a</i>| ≤ (1 + |<i>b</i>|)|<i>x</i> − <i>a</i>| &lt; ε/2,</span>
+and adding gives |<i>xy</i> − <i>ab</i>| &lt; ε. <span class="qed">∎</span></div>
+<div class="proof"><b>Why α ≤ β.</b> Since 1 + |<i>a</i>| + |<i>b</i>| ≥ 1 + |<i>a</i>| and ≥ 1 + |<i>b</i>|, we get ε/(2(1 + |<i>a</i>| + |<i>b</i>|)) ≤ ε/(2(1 + |<i>a</i>|)) and ≤ ε/(2(1 + |<i>b</i>|)), so α ≤ β. By Lemma 4, α works too. <span class="qed">∎</span></div>
+
+<svg viewBox="0 0 540 250" width="540" role="img" aria-label="A small disc of radius alpha inside a larger disc of radius beta around (a,b), mapped into the interval (ab-epsilon, ab+epsilon)"><circle cx="120" cy="110" r="95" fill="none" stroke="#e58bd8" stroke-width="2.5"/><circle cx="120" cy="110" r="55" fill="none" stroke="#f0a35c" stroke-width="2.5"/><circle cx="120" cy="110" r="4" fill="#f2e06b"/><text x="126" y="128" fill="#f2e06b" font-size="13" text-anchor="start">(a, b)</text><line x1="120" y1="110" x2="158" y2="70" stroke="#f0a35c" stroke-width="1.5" /><text x="147" y="98" fill="#f0a35c" font-size="14" text-anchor="start">α</text><line x1="120" y1="110" x2="52" y2="43" stroke="#e58bd8" stroke-width="1.5" /><text x="78" y="68" fill="#e58bd8" font-size="14" text-anchor="start">β</text><circle cx="95" cy="95" r="3" fill="#7fd3f0"/><text x="40" y="92" fill="#7fd3f0" font-size="12" text-anchor="start">(x₁, y₁)</text><circle cx="150" cy="130" r="3" fill="#7fd3f0"/><text x="156" y="148" fill="#7fd3f0" font-size="12" text-anchor="start">(x₂, y₂)</text><line x1="235" y1="110" x2="285" y2="110" stroke="#f3f1e7" stroke-width="1.5" /><polygon points="285,110 277,105 277,115" fill="#f3f1e7"/><text x="260" y="102" fill="#f3f1e7" font-size="13" text-anchor="middle">f = xy</text><line x1="310" y1="110" x2="530" y2="110" stroke="#f3f1e7" stroke-width="1.5" /><line x1="320" y1="103" x2="320" y2="117" stroke="#7fd3f0" stroke-width="2.5" /><text x="320" y="136" fill="#7fd3f0" font-size="14" text-anchor="middle">ab−ε</text><line x1="420" y1="103" x2="420" y2="117" stroke="#7fd3f0" stroke-width="2.5" /><text x="420" y="136" fill="#7fd3f0" font-size="14" text-anchor="middle">ab</text><line x1="520" y1="103" x2="520" y2="117" stroke="#7fd3f0" stroke-width="2.5" /><text x="520" y="136" fill="#7fd3f0" font-size="14" text-anchor="middle">ab+ε</text><circle cx="365" cy="110" r="4" fill="#f0a35c"/><text x="365" y="86" fill="#f0a35c" font-size="12" text-anchor="middle">f(x₁, y₁)</text><circle cx="480" cy="110" r="4" fill="#f0a35c"/><text x="480" y="86" fill="#f0a35c" font-size="12" text-anchor="middle">f(x₂, y₂)</text><text x="120" y="236" fill="#f3f1e7" font-size="13" text-anchor="middle">every point of the β-disc lands in (ab − ε, ab + ε)</text></svg>
+<div class="note"><b>Answer.</b> If (<i>x</i>, <i>y</i>) ∈ <i>B</i>((<i>a</i>, <i>b</i>), β), then <i>xy</i> lies in the interval (<i>ab</i> − ε, <i>ab</i> + ε). So we can take δ = β instead of looking for a smaller one. Any valid δ will do; a larger one is simply a stronger statement. (Theorem B's δ = min{1, ε/(1 + |<i>a</i>| + |<i>b</i>|)} is a third valid choice.)</div>
+
+<h2 id="s5">5. <i>f</i>(<i>x</i>, <i>y</i>) = <i>xy</i>/(<i>x</i>² + <i>y</i>²) has no limit at (0, 0)</h2>
+<p>The denominator vanishes only at the origin, so the domain is ℝ² ∖ {(0, 0)} and the co-domain is ℝ. What is lim<sub>(<i>x</i>,<i>y</i>)→(0,0)</sub> <i>f</i>(<i>x</i>, <i>y</i>)? <b class="no">The limit does NOT exist.</b></p>
+<h3>The observation that makes us suspicious</h3>
+<p>For <i>x</i> ≠ 0: <i>f</i>(<i>x</i>, 0) = 0/<i>x</i>² = 0. For <i>y</i> ≠ 0: <i>f</i>(0, <i>y</i>) = 0. And <i>f</i>(<i>x</i>, <i>x</i>) = <i>x</i>²/(2<i>x</i>²) = ½. Arbitrarily close to the origin <i>f</i> takes both the value 0 and the value ½, so it cannot settle down to a single number <i>L</i>.</p>
+
+<div class="lem"><span class="tag">Lemma 5 (two points near the limit are close to each other).</span> Suppose lim <i>f</i> = <i>L</i> and ε, δ are as in the definition. If two points <i>P</i><sub>1</sub>, <i>P</i><sub>2</sub> of the punctured ball (the ball with the centre removed) are given, then |<i>f</i>(<i>P</i><sub>1</sub>) − <i>f</i>(<i>P</i><sub>2</sub>)| &lt; 2ε.</div>
+<div class="proof"><b>Proof.</b> |<i>f</i>(<i>P</i><sub>1</sub>) − <i>f</i>(<i>P</i><sub>2</sub>)| = |(<i>f</i>(<i>P</i><sub>1</sub>) − <i>L</i>) + (<i>L</i> − <i>f</i>(<i>P</i><sub>2</sub>))| ≤ |<i>f</i>(<i>P</i><sub>1</sub>) − <i>L</i>| + |<i>f</i>(<i>P</i><sub>2</sub>) − <i>L</i>| &lt; ε + ε = 2ε. <span class="qed">∎</span></div>
+<svg viewBox="0 0 540 250" width="540" role="img" aria-label="Two points of the punctured ball around the origin have values within 2 epsilon of each other"><circle cx="120" cy="110" r="95" fill="none" stroke="#7fd3f0" stroke-width="2.5"/><circle cx="120" cy="110" r="4" fill="#0b3d1c" stroke="#f2e06b" stroke-width="2"/><text x="128" y="130" fill="#f2e06b" font-size="13" text-anchor="start">(0, 0)</text><line x1="120" y1="110" x2="185" y2="41" stroke="#7fd3f0" stroke-width="1.5" /><text x="158" y="66" fill="#7fd3f0" font-size="14" text-anchor="start">δ</text><circle cx="88" cy="80" r="4" fill="#f0a35c"/><text x="30" y="76" fill="#f0a35c" font-size="12" text-anchor="start">(x₁, y₁)</text><circle cx="160" cy="150" r="4" fill="#f0a35c"/><text x="166" y="168" fill="#f0a35c" font-size="12" text-anchor="start">(x₂, y₂)</text><line x1="235" y1="110" x2="285" y2="110" stroke="#f3f1e7" stroke-width="1.5" /><polygon points="285,110 277,105 277,115" fill="#f3f1e7"/><text x="260" y="102" fill="#f3f1e7" font-size="13" text-anchor="middle">f</text><line x1="310" y1="110" x2="530" y2="110" stroke="#f3f1e7" stroke-width="1.5" /><line x1="320" y1="103" x2="320" y2="117" stroke="#7fd3f0" stroke-width="2.5" /><text x="320" y="136" fill="#7fd3f0" font-size="14" text-anchor="middle">L−ε</text><line x1="420" y1="103" x2="420" y2="117" stroke="#7fd3f0" stroke-width="2.5" /><text x="420" y="136" fill="#7fd3f0" font-size="14" text-anchor="middle">L</text><line x1="520" y1="103" x2="520" y2="117" stroke="#7fd3f0" stroke-width="2.5" /><text x="520" y="136" fill="#7fd3f0" font-size="14" text-anchor="middle">L+ε</text><circle cx="360" cy="110" r="4" fill="#f0a35c"/><text x="360" y="134" fill="#f0a35c" font-size="14" text-anchor="start"></text><text x="360" y="92" fill="#f0a35c" font-size="12" text-anchor="middle">f(x₁, y₁)</text><circle cx="485" cy="110" r="4" fill="#f0a35c"/><text x="485" y="92" fill="#f0a35c" font-size="12" text-anchor="middle">f(x₂, y₂)</text><line x1="320" y1="60" x2="520" y2="60" stroke="#e58bd8" stroke-width="2" /><line x1="320" y1="54" x2="320" y2="66" stroke="#e58bd8" stroke-width="2" /><line x1="520" y1="54" x2="520" y2="66" stroke="#e58bd8" stroke-width="2" /><text x="420" y="50" fill="#e58bd8" font-size="14" text-anchor="middle">length 2ε</text><text x="120" y="236" fill="#f3f1e7" font-size="13" text-anchor="middle">the centre is removed: it is not in the domain</text></svg>
+<p>So even without knowing <i>L</i>, the values of <i>f</i> in the interval (<i>L</i> − ε, <i>L</i> + ε), which has length 2ε, are within 2ε of each other. We use this to reach a contradiction.</p>
+
+<div class="thm"><span class="tag">Theorem C.</span> lim<sub>(<i>x</i>,<i>y</i>)→(0,0)</sub> <i>xy</i>/(<i>x</i>² + <i>y</i>²) does not exist.</div>
+<div class="proof"><b>Proof.</b> Suppose the limit exists and equals <i>L</i>. Take ε = ¼ (any 0 &lt; ε ≤ ¼ works). Then there is δ &gt; 0 such that |<i>f</i>(<i>x</i>, <i>y</i>) − <i>L</i>| &lt; ε for all (<i>x</i>, <i>y</i>) with 0 &lt; ‖(<i>x</i>, <i>y</i>)‖ &lt; δ.
+<p>Let <i>x</i> = δ/2. The point (<i>x</i>, <i>x</i>) has distance <i>x</i>√2 = δ/√2 &lt; δ, and (<i>x</i>, 0) has distance δ/2 &lt; δ. Both are non-zero, so both lie in the punctured ball. We have <i>f</i>(<i>x</i>, <i>x</i>) = ½ and <i>f</i>(<i>x</i>, 0) = 0. By Lemma 5,</p>
+<span class="eq">½ = |<i>f</i>(<i>x</i>, <i>x</i>) − <i>f</i>(<i>x</i>, 0)| &lt; 2ε = ½.</span>
+That says ½ &lt; ½, which is absurd. So no such <i>L</i> exists. <span class="qed">∎</span></div>
+<svg viewBox="0 0 540 250" width="540" role="img" aria-label="Points (delta/2, 0) and (delta/2, delta/2) lie inside the ball around the origin; (delta over root 2, delta over root 2) lies on its boundary"><line x1="70" y1="120" x2="300" y2="120" stroke="#f3f1e7" stroke-width="1.2" /><line x1="180" y1="20" x2="180" y2="230" stroke="#f3f1e7" stroke-width="1.2" /><circle cx="180" cy="120" r="100" fill="none" stroke="#7fd3f0" stroke-width="2.5"/><text x="60" y="28" fill="#7fd3f0" font-size="13" text-anchor="start">B((0,0), δ)</text><line x1="100" y1="200" x2="262" y2="38" stroke="#f2e06b" stroke-width="1.5" stroke-dasharray="6 5"/><text x="270" y="40" fill="#f2e06b" font-size="13" text-anchor="start">y = x</text><circle cx="230" cy="120" r="5" fill="#f0a35c"/><text x="236" y="138" fill="#f0a35c" font-size="13" text-anchor="start">(δ/2, 0): f = 0</text><circle cx="230" cy="70" r="5" fill="#f0a35c"/><text x="238" y="86" fill="#f0a35c" font-size="13" text-anchor="start">(δ/2, δ/2): f = ½</text><circle cx="250.7" cy="49.3" r="5" fill="#ff8a80"/><text x="300" y="70" fill="#ff8a80" font-size="13" text-anchor="start">(δ/√2, δ/√2): on the circle,</text><text x="300" y="88" fill="#ff8a80" font-size="13" text-anchor="start">so NOT in the open ball</text><circle cx="180" cy="120" r="4" fill="#0b3d1c" stroke="#f2e06b" stroke-width="2"/></svg><p class="sub">Both orange points are inside the ball, yet the values of <i>f</i> there differ by ½. The red point is the one the board used; it sits exactly on the boundary.</p>
+<div class="fix"><span class="tag">Correction to the board.</span> The notes take <i>x</i> = δ/√2. Then ‖(<i>x</i>, <i>x</i>)‖ = δ exactly, which is not inside the open ball <i>B</i>((0, 0), δ). Taking <i>x</i> = δ/2 (or any 0 &lt; <i>x</i> &lt; δ/√2) keeps both points strictly inside.</div>
+<p><b>Exercise on the same idea:</b> does lim<sub>(<i>x</i>,<i>y</i>)→(0,0)</sub> <i>x</i>²<i>y</i>/(<i>x</i>² + <i>y</i>²) exist? (Section 8.)</p>
+
+<h2 id="s6">6. Examples of continuity</h2>
+<p><b>(i) <i>f</i>(<i>x</i>, <i>y</i>) = <i>x</i> + <i>y</i>.</b> By Theorem A the limit at (<i>a</i>, <i>b</i>) is <i>a</i> + <i>b</i> = <i>f</i>(<i>a</i>, <i>b</i>). So <i>f</i> : ℝ² → ℝ is <span class="yes">continuous at every point</span>.</p>
+<p><b>(ii) <i>f</i>(<i>x</i>, <i>y</i>) = <i>xy</i>.</b> By Theorem B the limit at (<i>a</i>, <i>b</i>) is <i>ab</i> = <i>f</i>(<i>a</i>, <i>b</i>). So <i>f</i> : ℝ² → ℝ is <span class="yes">continuous at every point</span>.</p>
+<p><b>(iii)</b> Define <i>f</i> : ℝ² → ℝ by <i>f</i>(<i>x</i>, <i>y</i>) = <i>xy</i>/(<i>x</i>² + <i>y</i>²) for (<i>x</i>, <i>y</i>) ≠ (0, 0) and <i>f</i>(0, 0) = 0. Is <i>f</i> continuous at (0, 0)? <span class="no">No.</span> The limit as (<i>x</i>, <i>y</i>) → (0, 0) only looks at points ≠ (0, 0), so the value <i>f</i>(0, 0) = 0 does not matter, and by Theorem C the limit does not exist. Condition (i) of continuity fails, so <i>f</i> is not continuous at (0, 0). (At every other point it is continuous, but proving that needs the product and quotient rules, which we have not proved yet.)</p>
+
+<h2 id="s7">7. Test the proofs yourself</h2>
+<p>Pick a function, a point (<i>a</i>, <i>b</i>) and ε. The page computes the δ from the proof, samples 5000 random points inside the disc of radius δ, and reports the largest |<i>f</i>(<i>x</i>, <i>y</i>) − <i>f</i>(<i>a</i>, <i>b</i>)| it found. A test is not a proof, but it should always stay below ε.</p>
+<div class="lab">
+<div class="row">
+<label>function <select id="fn" aria-label="function"><option value="sum">x + y</option><option value="prod" selected>xy</option></select></label>
+<label>a <input type="range" id="a" min="-20" max="20" step="0.5" value="3"><span id="av">3</span></label>
+<label>b <input type="range" id="b" min="-20" max="20" step="0.5" value="-4"><span id="bv">−4</span></label>
+<label>ε <input type="range" id="e" min="0.01" max="2" step="0.01" value="0.5"><span id="ev">0.5</span></label>
+</div>
+<div class="row"><button id="go" type="button">Test 5000 random points</button></div>
+<div id="out" role="status" aria-live="polite">Press the button.</div>
+<div class="bar" aria-hidden="true"><div id="barfill"></div></div>
+</div>
+
+<h2 id="s8">8. Exercises</h2>
+<p>Use the ε-δ definition and the method of this session for all of these.</p>
+<h3>Limits</h3>
+<ol class="ex">
+<li>Prove from the definition that lim<sub>(<i>x</i>,<i>y</i>)→(<i>a</i>,<i>b</i>)</sub> (3<i>x</i> − 2<i>y</i> + 5) = 3<i>a</i> − 2<i>b</i> + 5, and find a δ in terms of ε. <i>Hint:</i> imitate Theorem A.</li>
+<li>Prove that lim<sub>(<i>x</i>,<i>y</i>)→(<i>a</i>,<i>b</i>)</sub> (<i>x</i>² + <i>y</i>²) = <i>a</i>² + <i>b</i>². <i>Hint:</i> <i>x</i>² − <i>a</i>² = (<i>x</i> − <i>a</i>)(<i>x</i> + <i>a</i>), and |<i>x</i> + <i>a</i>| ≤ 2|<i>a</i>| + 1 when <i>r</i> &lt; 1.</li>
+<li>Prove that lim<sub>(<i>x</i>,<i>y</i>)→(<i>a</i>,<i>b</i>)</sub> <i>x</i>²<i>y</i> = <i>a</i>²<i>b</i>. <i>Hint:</i> <i>x</i>²<i>y</i> − <i>a</i>²<i>b</i> = <i>x</i>²(<i>y</i> − <i>b</i>) + <i>b</i>(<i>x</i>² − <i>a</i>²).</li>
+<li>Prove that lim<sub>(<i>x</i>,<i>y</i>)→(0,0)</sub> <i>xy</i>/√(<i>x</i>² + <i>y</i>²) = 0. <i>Hint:</i> with <i>r</i> = √(<i>x</i>² + <i>y</i>²), show |<i>f</i>| ≤ |<i>x</i>| using |<i>y</i>| ≤ <i>r</i>, and try δ = ε.</li>
+<li>Does lim<sub>(<i>x</i>,<i>y</i>)→(0,0)</sub> <i>x</i>²<i>y</i>/(<i>x</i>² + <i>y</i>²) exist? If it does, find it and prove it.</li>
+<li>Show that lim<sub>(<i>x</i>,<i>y</i>)→(0,0)</sub> (<i>x</i>² − <i>y</i>²)/(<i>x</i>² + <i>y</i>²) does not exist. <i>Hint:</i> compare the values at (<i>x</i>, 0) and (0, <i>x</i>), and copy the proof of Theorem C.</li>
+<li>Show that <i>f</i>(<i>x</i>, <i>y</i>) = |<i>x</i>| is continuous on ℝ². <i>Hint:</i> ||<i>x</i>| − |<i>a</i>|| ≤ |<i>x</i> − <i>a</i>|, which follows from Lemma 2 applied to <i>x</i> = <i>a</i> + (<i>x</i> − <i>a</i>) and <i>a</i> = <i>x</i> + (<i>a</i> − <i>x</i>).</li>
+</ol>
+<h3>Continuity</h3>
+<ol class="ex">
+<li><i>D</i> = ℝ² ∖ {(<i>x</i>, <i>y</i>) ∈ ℝ² : <i>x</i>² − <i>y</i>² = 0}, and <i>f</i> : <i>D</i> → ℝ, <i>f</i>(<i>x</i>, <i>y</i>) = (<i>x</i>² + <i>y</i>²)/(<i>x</i>² − <i>y</i>²). Is <i>f</i> continuous?</li>
+<li><i>f</i> : ℝ² → ℝ, <i>f</i>(<i>x</i>, <i>y</i>) = <i>x</i>. Is <i>f</i> continuous?</li>
+<li><i>f</i> : ℝ² → ℝ, <i>f</i>(<i>x</i>, <i>y</i>) = <i>y</i> sin(1/<i>x</i>) if <i>x</i> ≠ 0, and 0 if <i>x</i> = 0. Is <i>f</i> continuous at (0, 0)?</li>
+<li><i>f</i> : ℝ² → ℝ, <i>f</i>(<i>x</i>, <i>y</i>) = <i>xy</i>(<i>x</i>² − <i>y</i>²)/(<i>x</i>² + <i>y</i>²) if (<i>x</i>, <i>y</i>) ≠ (0, 0), and 0 at (0, 0). Is <i>f</i> continuous at (0, 0)?</li>
+<li><i>f</i>(<i>x</i>, <i>y</i>) = <i>x</i>² if <i>x</i> ≥ 0 and <i>x</i> if <i>x</i> &lt; 0, for (<i>x</i>, <i>y</i>) ∈ ℝ². Is <i>f</i> continuous at (0, 0)?</li>
+</ol>
+</main>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  function fmt(n){return String(n).replace('-','−')}
+  ['a','b','e'].forEach(function(k){
+    $(k).addEventListener('input',function(){$(k+'v').textContent=fmt($(k).value)});
+  });
+  $('go').addEventListener('click',function(){
+    var a=+$('a').value,b=+$('b').value,e=+$('e').value,kind=$('fn').value;
+    var d=kind==='sum'?e/2:Math.min(1,e/(1+Math.abs(a)+Math.abs(b)));
+    var f=kind==='sum'?function(x,y){return x+y}:function(x,y){return x*y};
+    var f0=f(a,b),max=0,i,r,t,x,y,dev;
+    for(i=0;i<5000;i++){
+      r=d*Math.sqrt(Math.random())*0.999999;t=2*Math.PI*Math.random();
+      x=a+r*Math.cos(t);y=b+r*Math.sin(t);
+      dev=Math.abs(f(x,y)-f0);if(dev>max)max=dev;
+    }
+    $('out').innerHTML='δ from the proof = <b>'+d.toPrecision(4)+'</b><br>largest |f(x,y) − f(a,b)| found = <b>'+max.toPrecision(4)+
+      '</b> &nbsp;<span class="yes">'+(max<e?'< ε = '+e+' ✓':'≥ ε (this should never happen)')+'</span>';
+    $('barfill').style.width=Math.min(100,100*max/e)+'%';
+  });
+})();
+</script>
+</body>
+</html>
