@@ -88,6 +88,7 @@ Paste one website URL per line between the capture and endcapture tags.
 Use full URLs starting with https:// or http://.
 {% endcomment %}
 {% capture resource_urls %}
+  https://mathinsight.org/spherical_coordinates
 {% endcapture %}
 {% assign resource_lines = resource_urls | newline_to_br | split: '<br />' %}
 {% capture resource_links %}
