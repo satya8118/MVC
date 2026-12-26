@@ -1,0 +1,113 @@
+---
+layout: null
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Multivariable Calculus lectures and extra material by A. Satyanarayana Reddy.">
+<title>Multivariable Calculus</title>
+<style>
+:root{color-scheme:light;--paper:#f7f6f0;--ink:#122822;--muted:#465d54;--line:#cbd8cc;--accent:#056052}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 system-ui,sans-serif}
+main{width:min(960px,100%);margin:auto;padding:clamp(18px,5vw,56px)}
+header{padding:clamp(25px,8vw,74px) 0 32px;border-bottom:2px solid var(--accent)}
+h1{font:clamp(2.8rem,8vw,5.6rem)/.99 Georgia,serif;letter-spacing:-.045em;margin:0;max-width:11ch}
+header p{color:var(--muted);margin:1rem 0}
+nav{display:flex;gap:1rem;flex-wrap:wrap}a{color:var(--accent)}
+a:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+section{margin-top:2rem}h2{font:1.8rem/1.15 Georgia,serif;margin:0 0 1rem}
+.materials{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:.7rem;list-style:none;padding:0;margin:0}
+.materials a{display:flex;justify-content:space-between;align-items:center;gap:.75rem;background:#fff;padding:.9rem .95rem;border:1px solid var(--line);border-radius:8px;text-decoration:none;font-weight:650}
+.materials a:hover{background:#e7f1e9;border-color:var(--accent)}
+#resources .materials a{overflow-wrap:anywhere}
+.empty{color:var(--muted)}
+.lab-link{display:inline-block;background:var(--accent);color:#fff;border-radius:8px;padding:.65rem 1rem;font-weight:650;text-decoration:none}
+.lab-link:hover{background:#04493f}
+</style>
+</head>
+<body><main>
+<header>
+<h1>Multivariable Calculus</h1>
+<p>A. Satyanarayana Reddy</p>
+<nav aria-label="Course materials"><a href="#lectures">Lectures</a><a href="#extras">Extra material</a><a href="#python-lab">Python Lab</a><a href="#resources">Resources</a></nav>
+</header>
+{% assign static_paths = site.static_files | map: 'path' %}
+{% assign groups = 'lectures,extras' | split: ',' %}
+{% for group in groups %}
+  {% if group == 'lectures' %}
+    {% assign prefix = 'L' %}
+    {% assign limit = 30 %}
+    {% assign heading = 'Lectures' %}
+    {% assign label = 'Lecture' %}
+    {% assign empty = 'Lectures will appear here when published.' %}
+  {% else %}
+    {% assign prefix = 'E' %}
+    {% assign limit = 20 %}
+    {% assign heading = 'Extra material' %}
+    {% assign label = 'Extra material' %}
+    {% assign empty = 'Extra material will appear here when published.' %}
+  {% endif %}
+  {% assign count = 0 %}
+  {% capture links %}
+    {% for number in (1..limit) %}
+      {% assign name = prefix | append: number | append: '.html' %}
+      {% assign path = name | prepend: '/' %}
+      {% assign url = '' %}
+      {% if static_paths contains path %}
+        {% assign url = name %}
+      {% else %}
+        {% assign course_page = site.pages | where: 'path', name | first %}
+        {% if course_page %}
+          {% assign url = course_page.url | relative_url %}
+        {% endif %}
+      {% endif %}
+      {% if url != '' %}
+        {% assign count = count | plus: 1 %}
+        <li><a href="{{ url | escape }}">{{ label }} {{ number }} <span aria-hidden="true">↗</span></a></li>
+      {% endif %}
+    {% endfor %}
+  {% endcapture %}
+  <section id="{{ group }}" aria-labelledby="{{ group }}-heading">
+    <h2 id="{{ group }}-heading">{{ heading }}</h2>
+    {% if count > 0 %}
+      <ul class="materials">{{ links }}</ul>
+    {% else %}
+      <p class="empty">{{ empty }}</p>
+    {% endif %}
+  </section>
+{% endfor %}
+<section id="python-lab" aria-labelledby="python-lab-heading">
+  <h2 id="python-lab-heading">Python Lab</h2>
+  <p>Explore multivariable calculus with runnable notebooks and Matplotlib figures.</p>
+  <a class="lab-link" href="https://satya8118.github.io/MVC-Lab/">Open Python Lab</a>
+</section>
+{% comment %}
+Paste one website URL per line between the capture and endcapture tags.
+Use full URLs starting with https:// or http://.
+{% endcomment %}
+{% capture resource_urls %}
+{% endcapture %}
+{% assign resource_lines = resource_urls | newline_to_br | split: '<br />' %}
+{% capture resource_links %}
+  {% for line in resource_lines %}
+    {% assign url = line | strip %}
+    {% assign https_prefix = url | slice: 0, 8 %}
+    {% assign http_prefix = url | slice: 0, 7 %}
+    {% if https_prefix == 'https://' or http_prefix == 'http://' %}
+      <li><a href="{{ url | escape }}"><span>{{ url | remove_first: 'https://' | remove_first: 'http://' | escape }}</span><span aria-hidden="true">↗</span></a></li>
+    {% endif %}
+  {% endfor %}
+{% endcapture %}
+{% assign resource_links = resource_links | strip %}
+<section id="resources" aria-labelledby="resources-heading">
+  <h2 id="resources-heading">Resources</h2>
+  {% if resource_links != '' %}
+    <ul class="materials">{{ resource_links }}</ul>
+  {% else %}
+    <p class="empty">Website links will appear here when added.</p>
+  {% endif %}
+</section>
+</main></body>
+</html>
